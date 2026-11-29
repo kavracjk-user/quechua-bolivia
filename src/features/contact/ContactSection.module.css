@@ -1,0 +1,16 @@
+.section { position: relative; overflow: hidden; color: white; background: #43513b; }
+.section::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #35472bec, #35472bd9), url('/images/bolivia/sajama-national-park-card.webp') center 58% / cover; }
+.inner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-block: 47px; }
+.inner :global(.eyebrow) { color: #d4debe; font-size: 8px; }
+.inner h2 { font-family: var(--font-display); font-size: clamp(38px, 3.9vw, 57px); font-weight: 700; line-height: 1.05; margin: 13px 0; }
+.inner h2 span { color: #cedba9; }
+.subtitle { font-size: 11px; color: #d8dfcc; }
+.action { display: flex; flex-direction: column; align-items: center; gap: 13px; flex-shrink: 0; z-index: 1; }
+.action :global(.button) { font-size: 11px; padding-inline: 24px; min-height: 52px; }
+.action > span { font-size: 6px; letter-spacing: .1em; color: #d0d9bf; }
+.decor { position: absolute; left: 58%; opacity: .25; bottom: 40px; }
+.mobileBreak { display: none; }
+.info { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; }
+.info p, .info a { display: flex; align-items: center; gap: 8px; }
+@media(max-width: 900px) { .decor { display: none; } }
+@media(max-width: 700px) { .inner { flex-direction: column; align-items: flex-start; gap: 25px; padding-block: 36px; } .inner h2 { font-size: 43px; } .mobileBreak { display: block; } .action { align-items: flex-start; } }

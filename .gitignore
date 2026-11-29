@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+artifacts/*
+!artifacts/original-resources.sha256.json
+!artifacts/performance-summary.json

@@ -1,0 +1,104 @@
+.categoriesSection { padding: 66px 0 0; position: relative; }
+.categoriesHeading { text-align: center; margin-bottom: 32px; }
+.categoriesHeading :global(.eyebrow) { justify-content: center; }
+.categoriesHeading h2 { margin-top: 12px; }
+.categoriesHeading h2 span, .catalogHeading h2 span { color: #7c8c55; }
+.categoriesHeading > p:last-child { font-size: 12px; color: #6b6f64; margin-top: 13px; }
+.categories { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.categoryCard { height: 196px; position: relative; overflow: hidden; border: 0; border-radius: 5px; background: #3b443b; color: white; text-align: left; isolation: isolate; }
+.categoryCard:nth-child(2) { background: #525c45; }
+.categoryCard:nth-child(3) { background: #5b5a4d; }
+.categoryCard:nth-child(4) { background: #455053; }
+.categoryCard:nth-child(5) { background: #34434a; }
+.categoryImage { object-fit: contain; object-position: center 24%; transform: scale(1.25); padding: 0 8px 12px; transition: transform .65s var(--ease-out); }
+.campingImage { object-fit: cover; transition: transform .65s var(--ease-out); }
+.categoryCard:hover .categoryImage { transform: scale(1.34); }
+.categoryCard:hover .campingImage { transform: scale(1.08); }
+.categoryShade { position: absolute; inset: 0; background: linear-gradient(0deg, #101813fa 0%, #111c1255 40%, #111c1210 90%); }
+.categoryName { position: absolute; bottom: 21px; left: 18px; display: flex; flex-direction: column; gap: 11px; font-size: 13px; font-weight: 750; }
+.categoryName svg { color: #edf0dd; }
+.categoryNumber { position: absolute; top: 13px; left: 16px; z-index: 2; color: #ffffff90; font-size: 8px; letter-spacing: .1em; }
+.categoryArrow { position: absolute; right: 15px; bottom: 22px; color: #c1cba5; }
+.categoryActive { outline: 3px solid #a5b393; outline-offset: 3px; }
+.catalogSection { padding: 66px 0 36px; }
+.catalogHeading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.catalogHeading h2 { margin-top: 10px; }
+.collectionNote { display: flex; align-items: center; gap: 12px; font-size: 10px; color: #5f6855; padding-bottom: 4px; }
+.filterBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 0 22px; }
+.filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.filters button { background: transparent; border: 1px solid #d9dbd1; padding: 10px 14px; border-radius: 3px; font-size: 10px; font-weight: 650; min-height: 38px; color: #62685a; transition: background .2s, color .2s; }
+.filters button[aria-pressed=true] { background: #354438; border-color: #354438; color: white; }
+.filters button:hover { background: #e0e5d6; color: #354438; }
+.filters button[aria-pressed=true]:hover { background: #354438; color: white; }
+.productCount { white-space: nowrap; font-size: 10px; color: #5f6855; }
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.productCard { border: 1px solid #dedfd5; border-radius: 5px; overflow: hidden; background: #efeee8; transition: border-color .3s, box-shadow .3s; }
+.productCard:hover { border-color: #a8b394; box-shadow: 0 10px 24px #35443809; }
+.productVisual { display: block; border: 0; padding: 0; width: 100%; aspect-ratio: 1 / 1.25; position: relative; background: #e9eae4; overflow: hidden; }
+.cardImage { object-fit: contain; height: 100%; width: 100%; padding: 29px 15px 15px; transition: transform .55s var(--ease-out); }
+.productVisual:hover .cardImage { transform: scale(1.055) translateY(-3px); }
+.productCode { position: absolute; top: 14px; left: 13px; font-size: 7px; font-weight: 600; letter-spacing: .08em; color: #68715d; }
+.viewDetails { position: absolute; bottom: 0; left: 0; right: 0; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 9px; font-weight: 700; background: #354438ee; color: white; opacity: 0; transform: translateY(100%); transition: opacity .25s, transform .25s; }
+.productVisual:hover .viewDetails, .productVisual:focus-visible .viewDetails { opacity: 1; transform: translateY(0); }
+.cardCopy { padding: 16px 13px 13px; }
+.cardCategory { text-transform: uppercase; letter-spacing: .1em; font-size: 8px; font-weight: 650; color: #58654d; }
+.cardCopy h3 { font-size: 12px; line-height: 1.5; font-weight: 750; margin-top: 6px; min-height: 36px; }
+.cardCopy h3 button { background: none; border: 0; text-align: left; padding: 0; line-height: inherit; font-weight: inherit; }
+.cardCopy h3 button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cardBottom { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 16px; }
+.cardBottom > span { font-size: 10px; font-weight: 700; }
+.whatsappIcon { display: grid; place-items: center; width: 35px; height: 35px; border: 0; border-radius: 4px; background: #465938; color: white; transition: background .2s; }
+.whatsappIcon:hover { background: #263d29; }
+.catalogFoot { display: flex; align-items: center; gap: 9px; margin-top: 26px; padding-top: 20px; border-top: 1px solid #d8dbd0; color: #5f6855; }
+.catalogFoot p { font-size: 10px; }
+.catalogFoot p span { color: #666e5e; }
+.catalogFoot > span { margin-left: auto; font-size: 7px; letter-spacing: .18em; }
+.empty { text-align: center; padding: 55px 25px; min-height: 330px; border: 1px solid #d6dbcd; background: #ebeee5; display: flex; align-items: center; flex-direction: column; gap: 14px; border-radius: 5px; }
+.empty > svg { color: #61754c; }
+.empty h3 { font-size: 24px; letter-spacing: -.04em; }
+.empty > p:last-of-type { font-size: 12px; line-height: 1.8; color: #6b7461; max-width: 460px; }
+.empty > div { display: flex; align-items: center; gap: 25px; margin-top: 7px; }
+.resetFilter { background: none; border: 0; padding: 12px 0; font-size: 11px; display: flex; align-items: center; gap: 8px; }
+@media(max-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; } .productVisual { aspect-ratio: 1 / .95; } .cardCopy h3 { min-height: auto; } .categoryCard { height: 175px; } .categoryName { font-size: 11px; left: 12px; } .categoryArrow { right: 10px; } }
+@media(max-width: 900px) { .categories { grid-template-columns: repeat(3, minmax(0,1fr)); } .categoryCard { height: 190px; } .categoryImage { transform: scale(1.1); } .collectionNote { display: none; } .catalogFoot p span { display: none; } }
+@media(max-width: 600px) {
+  .categoriesSection { padding-top: 45px; }
+  .categoriesHeading { margin-bottom: 24px; }
+  .categoriesHeading h2 { max-width: 330px; margin-inline: auto; }
+  .categoriesHeading > p:last-child { font-size: 10px; }
+  .categories { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .categoryCard { height: 165px; }
+  .categoryName { font-size: 12px; bottom: 16px; left: 14px; gap: 8px; }
+  .categoryName svg { height: 20px; }
+  .categoryImage { transform: scale(1.12); }
+  .categoryArrow { bottom: 18px; }
+  .catalogSection { padding-top: 45px; padding-bottom: 25px; }
+  .catalogHeading h2 { font-size: 30px; }
+  .filterBar { padding: 22px 0 18px; align-items: flex-start; flex-direction: column; gap: 10px; }
+  .filters { gap: 6px; }
+  .filters button { min-height: 40px; padding: 10px 12px; font-size: 10px; }
+  .productCount { font-size: 9px; }
+  .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .productVisual { aspect-ratio: 1 / 1.25; }
+  .cardImage { padding: 27px 11px 11px; }
+  .cardCopy { padding: 13px 10px 11px; }
+  .cardCopy h3 { font-size: 11px; min-height: 34px; }
+  .cardCategory { font-size: 7px; }
+  .cardBottom { margin-top: 10px; }
+  .cardBottom > span { font-size: 8px; }
+  .whatsappIcon { width: 34px; height: 38px; }
+  .catalogFoot { align-items: flex-start; }
+  .catalogFoot p { font-size: 9px; line-height: 1.8; }
+  .catalogFoot > span { display: none; }
+  .empty { padding: 35px 18px; }
+  .empty h3 { font-size: 22px; }
+  .empty > div { flex-direction: column; gap: 12px; }
+}
+@media (hover: none) { .viewDetails { opacity: 1; transform: translateY(0); font-size: 8px; padding: 6px; background: #dce1d3dd; color: #354438; } .cardImage { padding-bottom: 30px; } }
+@media (pointer: coarse) {
+  .filters button { min-height: 44px; font-size: 11px; }
+  .cardCopy h3 { font-size: 13px; line-height: 1.5; min-height: 39px; }
+  .cardBottom > span { font-size: 11px; }
+  .whatsappIcon { width: 44px; height: 44px; flex-shrink: 0; }
+  .productVisual { touch-action: manipulation; }
+}

@@ -1,0 +1,13 @@
+.dialog { padding: 0; width: min(900px, calc(100% - 32px)); max-height: calc(100svh - 40px); border: 1px solid #d8d9d0; border-radius: 8px; background: var(--color-snow); color: var(--color-text-dark); box-shadow: var(--shadow-modal); overflow: auto; }
+.dialog::backdrop { background: #080d0bd1; backdrop-filter: blur(8px); }
+.inner { position: relative; }
+.close { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d6d8ce; background: #f4f3eef0; border-radius: 50%; }
+.close:hover { background: white; }
+.immersive { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; background: #101713; color: #f4f3ee; }
+.immersive > .inner { min-height: 100%; }
+.immersive .close { position: fixed; top: 23px; right: 30px; background: #101713e8; border-color: #d4dec840; color: #f4f3ee; }
+.immersive .close:hover { background: #ffffff18; }
+@media(max-width: 700px) { .immersive .close { top: 16px; right: 18px; } }
+@media (pointer: coarse) {
+  .immersive .close { top: max(16px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); }
+}

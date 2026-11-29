@@ -1,0 +1,10 @@
+.bar { background: #283526; color: #f1f4e9; border-bottom: 1px solid #47543c; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding-block: 25px; }
+.item { display: flex; align-items: center; gap: 15px; padding-inline: 25px; border-right: 1px solid #ffffff22; }
+.item:first-child { padding-left: 0; }
+.item:last-child { border: 0; padding-right: 0; }
+.item > svg { color: #c1cda9; }
+.item p { font-size: 11px; font-weight: 750; }
+.item span { display: block; font-size: 8px; color: #c1cab5; margin-top: 5px; }
+@media(max-width: 1050px) { .item { padding-inline: 15px; gap: 10px; } .item p { font-size: 9px; } .item span { font-size: 7px; } .item > svg { width: 25px; } }
+@media(max-width: 700px) { .grid { grid-template-columns: 1fr 1fr; padding-block: 8px; } .item { border-right: 0; padding: 14px 8px !important; gap: 10px; } .item:nth-child(odd) { border-right: 1px solid #ffffff20; padding-left: 0 !important; } .item:nth-child(even) { padding-left: 18px !important; } .item p { font-size: 9px; } .item span { font-size: 7px; max-width: 115px; line-height: 1.7; } .item > svg { width: 23px; } }

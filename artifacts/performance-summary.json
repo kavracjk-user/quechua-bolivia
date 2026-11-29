@@ -1,0 +1,18 @@
+{
+  "measuredAt": "2026-11-29T00:59:34.394Z",
+  "environment": "Compilación estática local · Edge/Chromium · Lighthouse móvil con throttling simulado",
+  "scores": {
+    "performance": 86,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 66
+  },
+  "metrics": {
+    "first-contentful-paint": "0.9 s",
+    "largest-contentful-paint": "4.2 s",
+    "total-blocking-time": "90 ms",
+    "cumulative-layout-shift": "0.009",
+    "speed-index": "1.7 s"
+  },
+  "notes": "SEO incluye noindex intencional durante la demostración. INP requiere interacciones reales y datos de campo."
+}

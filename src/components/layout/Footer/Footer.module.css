@@ -1,0 +1,24 @@
+.footer { background: #101410; color: #d0d5c9; padding: 48px 0 22px; }
+.top { display: grid; grid-template-columns: 1.4fr .8fr 1fr 1fr; gap: 50px; padding-bottom: 43px; }
+.brand > p { font-size: 10px; color: #959d8d; margin-top: 16px; }
+.flag { width: 26px; height: 3px; display: flex; margin-top: 17px; }
+.flag i { flex: 1; background: #d63732; }
+.flag i:nth-child(2) { background: #e6c544; }
+.flag i:nth-child(3) { background: #458247; }
+.links > p { font-size: 8px; letter-spacing: .2em; font-weight: 700; margin-bottom: 20px; color: #bfcba9; }
+.links nav { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
+.links a { font-size: 11px; color: #c0c8b6; }
+.links a:hover { color: #cde0a5; }
+.manifesto { position: relative; }
+.manifesto > svg { color: #a0ae8a; margin-top: -8px; }
+.manifesto p { font-family: var(--font-display); text-transform: uppercase; font-size: 25px; line-height: 1.1; margin-top: 10px; color: #c1c9b6; }
+.backTop { position: absolute; right: 0; top: 0; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #ffffff25; border-radius: 50%; }
+.backTop:hover { border-color: #b7c48b; }
+.bottom { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid #ffffff20; padding-top: 20px; font-size: 8px; color: #939e85; }
+.bottom > span { font-size: 6px; letter-spacing: .12em; }
+.photoCredits { border-top: 1px solid #ffffff15; padding-block: 15px; color: #c4d0b4; font-size: 10px; line-height: 1.8; }
+.photoCredits summary { cursor: pointer; min-height: 24px; }
+.photoCredits p { margin-top: 10px; }
+.photoCredits a { text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width: 900px) { .top { gap: 30px; grid-template-columns: 1.1fr .7fr 1fr; } .manifesto { display: none; } .bottom > span:last-child { display: none; } }
+@media(max-width: 600px) { .footer { padding-top: 38px; } .top { grid-template-columns: 1fr 1fr; gap: 35px 25px; padding-bottom: 30px; } .brand { grid-column: 1 / -1; } .brand img { width: 180px; height: auto; } .brand > p { margin-top: 12px; } .bottom { flex-direction: column; gap: 13px; font-size: 7px; } .links a { padding-block: 3px; } }

@@ -1,0 +1,28 @@
+.header { position: fixed; inset: 0 0 auto; z-index: var(--z-header); background: #101410dc; border-bottom: 1px solid #ffffff15; color: white; transition: background var(--duration-normal); }
+.solid { background: #101410f5; backdrop-filter: blur(18px); }
+.inner { height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 36px; }
+.logo { position: relative; flex-shrink: 0; width: 190px; }
+.logo img { width: 100%; height: auto; }
+.flag { position: absolute; bottom: 3px; left: 4px; width: 19px; height: 11px; display: flex; flex-direction: column; }
+.flag i { flex: 1; background: #d63732; }
+.flag i:nth-child(2) { background: #e6c544; }
+.flag i:nth-child(3) { background: #458247; }
+.nav { display: flex; gap: clamp(20px, 3vw, 40px); align-items: center; }
+.nav a { font-size: 12px; font-weight: 550; padding-block: 35px; position: relative; color: #f5f5ef; }
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 23px; height: 2px; background: var(--color-accent); transform: scaleX(0); transition: transform var(--duration-fast); }
+.nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
+.cta { display: flex; align-items: center; gap: 15px; font-size: 11px; font-weight: 650; color: var(--color-accent); }
+.menuButton { display: none; width: 44px; height: 44px; padding: 10px; border: 1px solid #ffffff45; border-radius: 4px; background: transparent; }
+@media(max-width: 1050px) { .cta { display: none; } }
+@media(max-width: 700px) {
+  .inner { height: 73px; }
+  .logo { width: 158px; }
+  .menuButton { display: grid; place-items: center; }
+  .nav { display: none; position: absolute; inset: 73px 0 auto; background: #101410; padding: 12px 24px 22px; border-top: 1px solid #ffffff20; }
+  .open { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
+  .nav a { padding: 17px 4px; font-size: 15px; border-bottom: 1px solid #ffffff15; }
+  .nav a::after { right: auto; width: 24px; bottom: 10px; }
+}
+@media (pointer: coarse) {
+  .nav a { min-width: 44px; min-height: 44px; text-align: center; }
+}
