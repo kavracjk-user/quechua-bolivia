@@ -26,7 +26,8 @@ test("Los seis productos tienen identificadores y slugs únicos, categoría vál
   assert.equal(new Set(products.map((p) => p.slug)).size, products.length);
   for (const product of products) {
     assert.ok(categories.some((category) => category.id === product.categoryId));
-    for (const image of [product.showcaseImage, product.thumbnail, ...product.images, product.showcase?.background, product.showcase?.mobileBackground].filter(Boolean)) await readFile(`public${image}`);
+    assert.ok(product.imageFront);
+    for (const image of [product.imageFront, product.imageBack, product.showcaseImage, product.thumbnail, ...product.images, product.showcase?.background, product.showcase?.mobileBackground].filter(Boolean)) await readFile(`public${image}`);
   }
 });
 test("Los datos comerciales desconocidos se mantienen ausentes", () => {

@@ -46,6 +46,25 @@ test("El visor inmersivo permite recorrer los seis modelos originales", async ({
   await expect(dialog.getByRole("heading", { name: "Calzado de senderismo oscuro.", exact: true })).toBeVisible();
 });
 
+test("Flechas laterales del visor sincronizan miniaturas y botón de vista trasera", async ({ page }) => {
+  await page.getByRole("button", { name: "Ver detalles de Chaqueta acolchada azul" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Ver Chaqueta acolchada azul", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("button", { name: /Ver parte trasera/ })).toBeDisabled();
+
+  await dialog.getByRole("button", { name: "Prenda siguiente", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "Cortaviento verde oliva.", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Ver Cortaviento verde oliva", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  await dialog.getByRole("button", { name: "Prenda anterior", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "Chaqueta acolchada azul.", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Ver Chaqueta acolchada azul", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  await dialog.getByRole("button", { name: "Prenda anterior", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "Calzado de senderismo oscuro.", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Ver Calzado de senderismo oscuro", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("Zoom, miniaturas y teclado del detalle", async ({ page }) => {
   await page.getByRole("button", { name: "Ver detalles de Chaqueta acolchada azul" }).click();
   const dialog = page.getByRole("dialog");

@@ -7,6 +7,8 @@ export interface Product {
   description: string;
   price: number | null;
   images: string[];
+  imageFront: string;
+  imageBack?: string | null;
   showcaseImage: string;
   thumbnail?: string;
   sizes: string[];
