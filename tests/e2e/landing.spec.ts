@@ -46,23 +46,55 @@ test("El visor inmersivo permite recorrer los seis modelos originales", async ({
   await expect(dialog.getByRole("heading", { name: "Calzado de senderismo oscuro.", exact: true })).toBeVisible();
 });
 
-test("Flechas laterales del visor sincronizan miniaturas y botón de vista trasera", async ({ page }) => {
+test("Flechas laterales del visor sincronizan miniaturas, logo vuelve a inicio y botón de vista trasera", async ({ page }) => {
   await page.getByRole("button", { name: "Ver detalles de Chaqueta acolchada azul" }).click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Producto siguiente", exact: true })).toHaveCount(1);
+  await expect(dialog.getByRole("button", { name: "Producto anterior", exact: true })).toHaveCount(1);
   await expect(dialog.getByRole("button", { name: "Ver Chaqueta acolchada azul", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(dialog.getByRole("button", { name: /Ver parte trasera/ })).toBeDisabled();
+  const flipBtn = dialog.getByRole("button", { name: "Ver parte trasera", exact: true });
+  await expect(flipBtn).toBeEnabled();
+  await flipBtn.click();
+  await expect(dialog.getByRole("button", { name: "Ver parte delantera", exact: true })).toHaveAttribute("aria-pressed", "true");
 
-  await dialog.getByRole("button", { name: "Prenda siguiente", exact: true }).click();
+  await dialog.getByRole("button", { name: "Producto siguiente", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Cortaviento verde oliva.", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Ver parte trasera", exact: true })).toBeEnabled();
   await expect(dialog.getByRole("button", { name: "Ver Cortaviento verde oliva", exact: true })).toHaveAttribute("aria-pressed", "true");
 
-  await dialog.getByRole("button", { name: "Prenda anterior", exact: true }).click();
+  await dialog.getByRole("button", { name: "Producto anterior", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Chaqueta acolchada azul.", exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Ver Chaqueta acolchada azul", exact: true })).toHaveAttribute("aria-pressed", "true");
 
-  await dialog.getByRole("button", { name: "Prenda anterior", exact: true }).click();
+  await dialog.getByRole("button", { name: "Producto anterior", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Calzado de senderismo oscuro.", exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Ver Calzado de senderismo oscuro", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  await dialog.getByRole("link", { name: "Quechua Bolivia, inicio", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("#inicio")).toBeInViewport();
+});
+
+test("Tarjetas apiladas sincronizadas, SKU dinámico y ficha completa sin carrito simulado", async ({ page }) => {
+  await page.getByRole("button", { name: "Ver detalles de Chaqueta acolchada azul" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("SKU: QB-001")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /AÑADIR AL CARRITO/i })).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "Producto siguiente", exact: true }).click();
+  await expect(dialog.getByText("SKU: QB-002")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "/productos/cortaviento-verde-oliva" })).toBeVisible();
+
+  const specBtn = dialog.getByRole("button", { name: "VER FICHA COMPLETA", exact: true });
+  await specBtn.click();
+  const specDialog = page.getByRole("dialog", { name: "Ficha técnica · Cortaviento verde oliva.", exact: true });
+  await expect(specDialog).toBeVisible();
+  await expect(specDialog.getByText("/productos/cortaviento-verde-oliva", { exact: true })).toBeVisible();
+  await specDialog.getByRole("button", { name: "Ver vista trasera", exact: true }).click();
+  await expect(specDialog.getByRole("img", { name: "Cortaviento verde oliva — vista trasera", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(specDialog).toHaveCount(0);
+  await expect(specBtn).toBeFocused();
 });
 
 test("Zoom, miniaturas y teclado del detalle", async ({ page }) => {
@@ -99,16 +131,22 @@ test("Gestos horizontales en el visor conservan el desplazamiento vertical", asy
   await expect(page.getByRole("heading", { name: "Cortaviento verde oliva." })).toBeVisible();
 });
 
-test("La consulta desde el visor conserva el modelo y permite regresar", async ({ page }) => {
+test("La consulta desde el visor enlaza a WhatsApp 77105330 con producto, detalles y enlace exacto", async ({ page }) => {
   await page.getByRole("button", { name: "Ver detalles de Chaqueta acolchada azul" }).click();
   await page.getByRole("button", { name: "Ver Calzado de senderismo oscuro", exact: true }).click();
+  await expect(page).toHaveURL(/\?producto=calzado-senderismo-oscuro/);
   const viewer = page.getByRole("dialog", { name: "Calzado de senderismo oscuro." });
-  await viewer.getByRole("button", { name: "Consultar por WhatsApp", exact: true }).click();
-  const contact = page.getByRole("dialog", { name: "Tu próxima aventura empieza aquí." });
-  await expect(contact.getByLabel("Tu consulta")).toHaveValue(/Código: QB-006/);
-  await page.keyboard.press("Escape");
-  await expect(viewer).toBeVisible();
-  await expect(viewer.getByRole("button", { name: "Consultar por WhatsApp", exact: true })).toBeFocused();
+  const waLink = viewer.getByRole("link", { name: "Consultar por WhatsApp", exact: true });
+  await expect(waLink).toBeVisible();
+  const href = await waLink.getAttribute("href");
+  expect(href).toMatch(/^https:\/\/wa\.me\/59177105330\?text=/);
+  const text = new URL(href!).searchParams.get("text") ?? "";
+  expect(text).toContain("Producto: Calzado de senderismo oscuro");
+  expect(text).toContain("Código: QB-006");
+  expect(text).toContain("Categoría: Calzados");
+  expect(text).toContain("Detalle:");
+  expect(text).toContain("Enlace del producto:\n");
+  expect(text).toContain("producto=calzado-senderismo-oscuro");
 });
 
 test("El visor ocupa la pantalla y mantiene el cierre visible al desplazar", async ({ page, isMobile }) => {
@@ -149,14 +187,19 @@ test("Detalle de producto contiene foco y restaura el foco al cerrar", async ({ 
   await page.keyboard.press("Escape"); await expect(dialog).toHaveCount(0); await expect(trigger).toBeFocused();
   await trigger.click(); await page.getByRole("button", { name: "Cerrar ventana" }).click(); await expect(dialog).toHaveCount(0);
 });
-test("Consulta por producto muestra demostración y mensaje correcto sin número ficticio", async ({ page }) => {
-  await page.getByRole("button", { name: "Consultar por WhatsApp: Mochila de trekking", exact: true }).click();
-  const dialog = page.getByRole("dialog");
+test("Enlace directo ?producto= abre el modelo y genera mensaje de WhatsApp completo", async ({ page }) => {
+  await page.goto("/?producto=mochila-trekking");
+  const dialog = page.getByRole("dialog", { name: "Mochila de trekking." });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel("Tu consulta")).toHaveValue(/Producto: Mochila de trekking\nCódigo: QB-004/);
-  await expect(dialog.getByText(/Esta es una demostración/)).toBeVisible();
-  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  const cardWa = page.locator("#coleccion").getByRole("link", { name: "Consultar por WhatsApp: Mochila de trekking", exact: true });
+  const href = await cardWa.getAttribute("href");
+  expect(href).toMatch(/^https:\/\/wa\.me\/59177105330\?text=/);
+  const text = new URL(href!).searchParams.get("text") ?? "";
+  expect(text).toContain("Producto: Mochila de trekking");
+  expect(text).toContain("Código: QB-004");
+  expect(text).toContain("Categoría: Mochilas");
+  expect(text).toContain("Mochila de trekking azul con bolsillos y correas ajustables");
+  expect(text).toContain("?producto=mochila-trekking");
 });
 test("Las actividades conducen al catálogo filtrado", async ({ page }) => {
   await page.locator("#actividades").getByRole("link").filter({ has: page.getByRole("heading", { name: "Trekking", exact: true }) }).click();

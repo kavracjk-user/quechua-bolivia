@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, Copy, MessageCircle, ArrowUpRight } from "lucide-react";
 import { site } from "@/config/site";
-import { buildWhatsAppMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildProductUrl, buildWhatsAppMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { Product } from "@/features/catalog/types/product";
 import { Modal } from "@/components/ui/Modal/Modal";
 import styles from "./Contact.module.css";
@@ -35,9 +35,17 @@ export function ContactProvider({ children }: { children: ReactNode }) {
   </ContactContext.Provider>;
 }
 
-export function WhatsAppButton({ product, selection, children = "Consultar por WhatsApp", className = "button button-dark", compact = false }: { product?: Product; selection?: { size?: string; color?: string }; children?: ReactNode; className?: string; compact?: boolean }) {
+const subscribeNoop = () => () => {};
+
+export function WhatsAppButton({ product, selection, children = "Consultar por WhatsApp", className = "button button-dark", compact = false }: { product?: Product; selection?: { size?: string; color?: string; sku?: string }; children?: ReactNode; className?: string; compact?: boolean }) {
   const openDemo = useContext(ContactContext);
-  const message = buildWhatsAppMessage(product, selection);
+  const origin = useSyncExternalStore(
+    subscribeNoop,
+    () => site.url ?? window.location.origin,
+    () => site.url ?? "",
+  );
+  const productUrl = product ? buildProductUrl(product.slug, origin) : undefined;
+  const message = buildWhatsAppMessage(product, { ...selection, url: productUrl });
   const url = !site.demo ? buildWhatsAppUrl(site.whatsapp, message) : null;
   const label = compact ? `Consultar por WhatsApp: ${product?.name ?? site.name}` : undefined;
   const content = <><MessageCircle size={compact ? 18 : 17} aria-hidden="true" />{!compact && children}{!compact && <ArrowUpRight size={15} aria-hidden="true" />}</>;

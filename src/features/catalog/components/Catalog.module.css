@@ -49,6 +49,7 @@
 .cardBottom > span { font-size: 10px; font-weight: 700; }
 .whatsappIcon { display: grid; place-items: center; width: 35px; height: 35px; border: 0; border-radius: 4px; background: #465938; color: white; transition: background .2s; }
 .whatsappIcon:hover { background: #263d29; }
+.loadMoreWrap { display: flex; justify-content: center; margin-top: 26px; }
 .catalogFoot { display: flex; align-items: center; gap: 9px; margin-top: 26px; padding-top: 20px; border-top: 1px solid #d8dbd0; color: #5f6855; }
 .catalogFoot p { font-size: 10px; }
 .catalogFoot p span { color: #666e5e; }

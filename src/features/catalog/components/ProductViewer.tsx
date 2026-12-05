@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, LazyMotion, m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minus, Mountain, Plus, RotateCw, ScanLine } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCw, ScanLine } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo/BrandLogo";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { getCategoryName } from "@/data/categories";
-import { WhatsAppButton } from "@/features/contact/components/ContactProvider";
-import { formatCurrency } from "@/lib/formatCurrency";
-import type { Product } from "@/features/catalog/types/product";
+import type { ColorVariant, Product } from "@/features/catalog/types/product";
+import { ProductInfoCards } from "./ProductInfoCards";
 import styles from "./ProductViewer.module.css";
 
 const loadAnimationFeatures = () => import("@/features/showcase/components/motion-features").then((module) => module.default);
@@ -33,9 +33,9 @@ const garmentVariants = {
   }),
 };
 
-function getFrontImage(product: Product, imageIndex: number) {
-  if (imageIndex === 0) return product.imageFront ?? product.showcaseImage;
-  return product.images[imageIndex] ?? product.imageFront ?? product.showcaseImage;
+function getFrontImage(product: Product, activeVariant: ColorVariant | null, imageIndex: number) {
+  if (imageIndex === 0) return activeVariant?.imageFront ?? product.imageFront ?? product.showcaseImage;
+  return product.images[imageIndex] ?? activeVariant?.imageFront ?? product.imageFront ?? product.showcaseImage;
 }
 
 interface ProductSceneProps {
@@ -43,6 +43,7 @@ interface ProductSceneProps {
   direction: number;
   hasNavigated: boolean;
   canNavigate: boolean;
+  activeVariant: ColorVariant | null;
   isFlipped: boolean;
   flipCycle: number;
   zoomed: boolean;
@@ -53,8 +54,10 @@ interface ProductSceneProps {
   onToggleFlip: () => void;
   onToggleZoom: () => void;
   onSelectImage: (index: number) => void;
+  onSelectVariant: (variant: ColorVariant) => void;
   onSelectSize: (size: string) => void;
   onSelectColor: (color: string) => void;
+  onGoHome: () => void;
 }
 
 function ProductScene({
@@ -62,6 +65,7 @@ function ProductScene({
   direction,
   hasNavigated,
   canNavigate,
+  activeVariant,
   isFlipped,
   flipCycle,
   zoomed,
@@ -72,8 +76,10 @@ function ProductScene({
   onToggleFlip,
   onToggleZoom,
   onSelectImage,
+  onSelectVariant,
   onSelectSize,
   onSelectColor,
+  onGoHome,
 }: ProductSceneProps) {
   const reduceMotion = Boolean(useReducedMotion());
   const tooltipId = useId();
@@ -82,13 +88,9 @@ function ProductScene({
   const x = useSpring(pointerX, { stiffness: 110, damping: 26 });
   const y = useSpring(pointerY, { stiffness: 110, damping: 26 });
 
-  const frontImage = getFrontImage(product, imageIndex);
-  const backImage = product.imageBack ?? null;
+  const frontImage = getFrontImage(product, activeVariant, imageIndex);
+  const backImage = activeVariant?.imageBack ?? product.imageBack ?? null;
   const hasBackImage = Boolean(backImage);
-
-  const animateCopy = hasNavigated && !reduceMotion;
-  const copyTransition = { duration: reduceMotion ? 0 : 0.46, ease: DIRECTIONAL_EASE };
-  const copyTransitionDelayed = { duration: reduceMotion ? 0 : 0.48, delay: reduceMotion ? 0 : 0.05, ease: DIRECTIONAL_EASE };
 
   function onPointerMove(event: PointerEvent<HTMLButtonElement>) {
     if (event.pointerType !== "mouse" || reduceMotion) return;
@@ -106,36 +108,11 @@ function ProductScene({
   return (
     <m.div
       className={styles.scene}
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
       transition={{ duration: reduceMotion ? 0 : 0.32 }}
     >
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>{getCategoryName(product.categoryId)} <span> / {product.id}</span></p>
-        <m.h2
-          key={`title-${product.id}`}
-          id="product-detail-title"
-          initial={animateCopy ? { opacity: 0, y: 10 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={copyTransition}
-        >
-          {product.name}<span>.</span>
-        </m.h2>
-        {product.brand && <p className={styles.brand}>{product.brand}</p>}
-        <m.p
-          key={`desc-${product.id}`}
-          className={styles.description}
-          initial={animateCopy ? { opacity: 0, y: 10 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={copyTransitionDelayed}
-        >
-          {product.description}
-        </m.p>
-        <WhatsAppButton product={product} selection={{ size, color }} className="button button-primary" />
-        <p className={styles.consultNote}>Tu próximo camino empieza con el equipo que eliges.</p>
-      </div>
-
       <div className={`${styles.visual} ${product.categoryId === "calzados" ? styles.footwear : ""}`}>
         <div className={styles.contourClip} aria-hidden="true"><div className={styles.contours} /></div>
         <span className={styles.visualTop}><ScanLine size={13} /> VISTA DEL PRODUCTO</span>
@@ -145,7 +122,7 @@ function ProductScene({
             <button
               type="button"
               className={`${styles.stageArrow} ${styles.stageArrowPrev}`}
-              aria-label="Prenda anterior"
+              aria-label="Producto anterior"
               onClick={() => onNavigate(-1)}
             >
               <ChevronLeft size={20} strokeWidth={1.35} />
@@ -153,7 +130,7 @@ function ProductScene({
             <button
               type="button"
               className={`${styles.stageArrow} ${styles.stageArrowNext}`}
-              aria-label="Prenda siguiente"
+              aria-label="Producto siguiente"
               onClick={() => onNavigate(1)}
             >
               <ChevronRight size={20} strokeWidth={1.35} />
@@ -195,25 +172,47 @@ function ProductScene({
                       <div className={`${styles.flipElevate} ${flipCycle > 0 ? (isFlipped ? styles.flipLiftA : styles.flipLiftB) : ""}`}>
                         <div className={`${styles.flipCard} ${isFlipped ? styles.flipCardFlipped : ""}`}>
                           <div className={`${styles.flipFace} ${styles.flipFaceFront}`} aria-hidden={isFlipped}>
-                            <Image
-                              src={frontImage}
-                              alt={product.name}
-                              fill
-                              sizes="(max-width: 760px) 75vw, (max-width: 1100px) 48vw, 38vw"
-                              loading="eager"
-                              className={styles.productImage}
-                            />
+                            <AnimatePresence initial={false} mode="sync">
+                              <m.div
+                                key={frontImage}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: reduceMotion ? 0 : 0.3 }}
+                                className={styles.faceMedia}
+                              >
+                                <Image
+                                  src={frontImage}
+                                  alt={product.name}
+                                  fill
+                                  sizes="(max-width: 760px) 75vw, (max-width: 1100px) 52vw, 40vw"
+                                  loading="eager"
+                                  className={styles.productImage}
+                                />
+                              </m.div>
+                            </AnimatePresence>
                           </div>
                           {backImage && (
                             <div className={`${styles.flipFace} ${styles.flipFaceBack}`} aria-hidden={!isFlipped}>
-                              <Image
-                                src={backImage}
-                                alt={`${product.name} — vista trasera`}
-                                fill
-                                sizes="(max-width: 760px) 75vw, (max-width: 1100px) 48vw, 38vw"
-                                loading="eager"
-                                className={styles.productImage}
-                              />
+                              <AnimatePresence initial={false} mode="sync">
+                                <m.div
+                                  key={backImage}
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={{ duration: reduceMotion ? 0 : 0.3 }}
+                                  className={styles.faceMedia}
+                                >
+                                  <Image
+                                    src={backImage}
+                                    alt={`${product.name} — vista trasera`}
+                                    fill
+                                    sizes="(max-width: 760px) 75vw, (max-width: 1100px) 52vw, 40vw"
+                                    loading="eager"
+                                    className={styles.productImage}
+                                  />
+                                </m.div>
+                              </AnimatePresence>
                             </div>
                           )}
                         </div>
@@ -262,7 +261,7 @@ function ProductScene({
         </div>
 
         <div className={styles.visualBottom}>
-          <span>{product.id}</span>
+          <span>{activeVariant?.sku ?? product.id}</span>
           <button
             type="button"
             className={styles.zoomButton}
@@ -301,59 +300,36 @@ function ProductScene({
         )}
       </div>
 
-      <aside className={styles.information} aria-label="Información comercial del producto">
-        <m.div
-          key={`price-${product.id}`}
-          className={styles.priceBlock}
-          initial={animateCopy ? { opacity: 0, y: 10 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={copyTransitionDelayed}
-        >
-          <span className={styles.metaLabel}>TU PRÓXIMO EQUIPO</span>
-          <p className={styles.price}>{formatCurrency(product.price)}</p>
-          <p className={styles.priceNote}>Consulta precio y disponibilidad.</p>
-        </m.div>
-        {product.sizes.length > 0 && (
-          <fieldset className={styles.options}>
-            <legend>Elige tu talla</legend>
-            {product.sizes.map((item) => (
-              <button
-                type="button"
-                key={item}
-                aria-pressed={size === item}
-                onClick={() => onSelectSize(size === item ? "" : item)}
-              >
-                {item}
-              </button>
-            ))}
-          </fieldset>
-        )}
-        {product.colors.length > 0 && (
-          <fieldset className={styles.options}>
-            <legend>Elige tu color</legend>
-            {product.colors.map((item) => (
-              <button
-                type="button"
-                key={item}
-                aria-pressed={color === item}
-                onClick={() => onSelectColor(color === item ? "" : item)}
-              >
-                {item}
-              </button>
-            ))}
-          </fieldset>
-        )}
-        <div className={styles.outdoorNote}>
-          <Mountain size={33} strokeWidth={0.85} />
-          <p>Menos rutina.<br /><strong>Más aventura.</strong></p>
-          <span>QUECHUA BOLIVIA</span>
-        </div>
-      </aside>
+      <div className={styles.cardsContainer}>
+        <ProductInfoCards
+          product={product}
+          hasNavigated={hasNavigated}
+          activeVariant={activeVariant}
+          selectedColor={color}
+          selectedSize={size}
+          frontImage={frontImage}
+          backImage={backImage}
+          onSelectVariant={onSelectVariant}
+          onSelectColor={onSelectColor}
+          onSelectSize={onSelectSize}
+          onGoHome={onGoHome}
+        />
+      </div>
     </m.div>
   );
 }
 
-export function ProductViewer({ products, initialProductId, onClose }: { products: Product[]; initialProductId: string; onClose: () => void }) {
+export function ProductViewer({
+  products,
+  initialProductId,
+  onClose,
+  onProductChange,
+}: {
+  products: Product[];
+  initialProductId: string;
+  onClose: () => void;
+  onProductChange?: (product: Product) => void;
+}) {
   const [[index, direction], setNavState] = useState<[number, number]>(() => [
     Math.max(0, products.findIndex((product) => product.id === initialProductId)),
     1,
@@ -363,22 +339,39 @@ export function ProductViewer({ products, initialProductId, onClose }: { product
   const [flipCycle, setFlipCycle] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    () => products[Math.max(0, products.findIndex((product) => product.id === initialProductId))]?.colorVariants?.[0]?.id ?? null,
+  );
   const [size, setSize] = useState("");
   const [color, setColor] = useState("");
   const touch = useRef<{ x: number; y: number } | null>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
 
   const product = products[index];
+  const activeVariant =
+    product?.colorVariants?.find((variant) => variant.id === selectedVariantId) ??
+    product?.colorVariants?.[0] ??
+    null;
 
   useEffect(() => {
-    if (products.length < 2) return;
-    const adjacent = [
-      products[(index + 1) % products.length],
-      products[(index - 1 + products.length) % products.length],
+    if (product) onProductChange?.(product);
+  }, [product, onProductChange]);
+
+  useEffect(() => {
+    if (!product) return;
+    const targets = [
+      product,
+      ...(products.length > 1
+        ? [
+            products[(index + 1) % products.length],
+            products[(index - 1 + products.length) % products.length],
+          ]
+        : []),
     ];
     const seen = new Set<string>();
-    for (const item of adjacent) {
-      const urls = [item?.imageFront ?? item?.showcaseImage, item?.imageBack].filter(
+    for (const item of targets) {
+      const variantUrls = (item?.colorVariants ?? []).flatMap((v) => [v.imageFront, v.imageBack]);
+      const urls = [item?.imageFront ?? item?.showcaseImage, item?.imageBack, ...variantUrls].filter(
         (src): src is string => Boolean(src),
       );
       for (const src of urls) {
@@ -388,31 +381,35 @@ export function ProductViewer({ products, initialProductId, onClose }: { product
         image.src = src;
       }
     }
-  }, [index, products]);
+  }, [index, product, products]);
 
-  function resetProductState() {
+  const resetForProduct = useCallback((nextProduct?: Product) => {
     setIsFlipped(false);
     setFlipCycle(0);
     setZoomed(false);
     setImageIndex(0);
+    setSelectedVariantId(nextProduct?.colorVariants?.[0]?.id ?? null);
     setSize("");
     setColor("");
-  }
+  }, []);
 
   const navigate = useCallback((step: number) => {
     if (products.length < 2) return;
     const dir = step >= 0 ? 1 : -1;
-    setNavState(([current]) => [(current + step + products.length) % products.length, dir]);
+    setNavState(([current]) => {
+      const nextIdx = (current + step + products.length) % products.length;
+      resetForProduct(products[nextIdx]);
+      return [nextIdx, dir];
+    });
     setHasNavigated(true);
-    resetProductState();
-  }, [products.length]);
+  }, [products, resetForProduct]);
 
   function selectByIndex(targetIndex: number) {
     if (targetIndex === index) return;
     const dir = targetIndex > index ? 1 : -1;
     setNavState([targetIndex, dir]);
     setHasNavigated(true);
-    resetProductState();
+    resetForProduct(products[targetIndex]);
   }
 
   useEffect(() => {
@@ -449,27 +446,30 @@ export function ProductViewer({ products, initialProductId, onClose }: { product
     }
   }
 
+  const counterPad = Math.max(2, String(products.length).length);
+  const thumbWindowRadius = 7;
+  const maxVisibleThumbs = 20;
+  const visibleThumbs =
+    products.length <= maxVisibleThumbs
+      ? products.map((item, i) => ({ item, i }))
+      : Array.from({ length: thumbWindowRadius * 2 + 1 }, (_, offset) => {
+          const i = (index - thumbWindowRadius + offset + products.length) % products.length;
+          return { item: products[i], i };
+        });
+
   return (
     <Modal titleId="product-detail-title" onClose={onClose} immersive>
       <LazyMotion features={loadAnimationFeatures} strict>
         <div ref={viewerRef} className={styles.viewer} onKeyDown={onKeyDown}>
           <header className={styles.header}>
-            <Image src="/branding/logo.webp" alt="QUECHUA BOLIVIA" width={169} height={40} />
+            <BrandLogo className={styles.viewerLogo} decorativeFlag onClick={onClose} />
             <span>EL EQUIPO. EL CAMINO. TÚ.</span>
             <button type="button" className={styles.back} onClick={onClose}>
               <ArrowLeft size={14} /> Volver a la colección
             </button>
           </header>
           <div className={styles.navigation}>
-            <div>
-              <button type="button" aria-label="Producto anterior" onClick={() => navigate(-1)} disabled={products.length < 2}>
-                <ArrowLeft size={17} />
-              </button>
-              <button type="button" aria-label="Producto siguiente" onClick={() => navigate(1)} disabled={products.length < 2}>
-                <ArrowRight size={17} />
-              </button>
-              <p><strong>{String(index + 1).padStart(2, "0")}</strong><span> / {String(products.length).padStart(2, "0")}</span></p>
-            </div>
+            <p><strong>{String(index + 1).padStart(counterPad, "0")}</strong><span> / {String(products.length).padStart(counterPad, "0")}</span></p>
             <span>COLECCIÓN OUTDOOR <ArrowUpRight size={12} /></span>
           </div>
           <div
@@ -490,6 +490,7 @@ export function ProductViewer({ products, initialProductId, onClose }: { product
               direction={direction}
               hasNavigated={hasNavigated}
               canNavigate={products.length > 1}
+              activeVariant={activeVariant}
               isFlipped={isFlipped}
               flipCycle={flipCycle}
               zoomed={zoomed}
@@ -508,8 +509,15 @@ export function ProductViewer({ products, initialProductId, onClose }: { product
                 setZoomed(false);
                 setIsFlipped(false);
               }}
+              onSelectVariant={(variant) => {
+                setSelectedVariantId(variant.id);
+                setImageIndex(0);
+                setZoomed(false);
+                if (size && variant.unavailableSizes?.includes(size)) setSize("");
+              }}
               onSelectSize={setSize}
               onSelectColor={setColor}
+              onGoHome={onClose}
             />
           </div>
           <footer className={styles.footer}>
@@ -518,15 +526,21 @@ export function ProductViewer({ products, initialProductId, onClose }: { product
               <span>Explora la colección</span>
             </div>
             <nav className={styles.productNav} aria-label="Modelos de la colección">
-              {products.map((item, i) => (
+              {visibleThumbs.map(({ item, i }) => (
                 <button
                   type="button"
-                  key={item.id}
+                  key={`${item.id}-${i}`}
                   aria-label={`Ver ${item.name}`}
                   aria-pressed={index === i}
                   onClick={() => selectByIndex(i)}
                 >
-                  <Image src={item.thumbnail ?? item.imageFront ?? item.showcaseImage} alt="" width={65} height={70} />
+                  <Image
+                    src={item.thumbnail ?? item.imageFront ?? item.showcaseImage}
+                    alt=""
+                    width={65}
+                    height={70}
+                    loading={index === i ? "eager" : "lazy"}
+                  />
                   <span>{getCategoryName(item.categoryId)}</span>
                 </button>
               ))}

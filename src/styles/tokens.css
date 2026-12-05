@@ -1,13 +1,19 @@
 :root {
   --color-carbon: #101410;
   --color-forest: #354438;
+  --color-forest-dark: #253126;
   --color-olive: #a5b393;
   --color-accent: #b7c48b;
+  --color-light-green: #c2d29f;
   --color-sand: #d4c6ae;
   --color-snow: #f4f3ee;
-  --color-white: #fff;
+  --color-white: #ffffff;
   --color-text-dark: #171a17;
   --color-muted: #676c60;
+  --color-sage-muted: #5f6855;
+  --color-bolivia-red: #d63732;
+  --color-bolivia-yellow: #e6c544;
+  --color-bolivia-green: #458247;
   --color-whatsapp: #25d366;
   --font-body: "Manrope Variable", sans-serif;
   --font-display: "Barlow Condensed", Impact, sans-serif;

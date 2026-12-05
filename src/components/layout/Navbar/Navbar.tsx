@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo/BrandLogo";
 import { navigation } from "@/config/site";
 import styles from "./Navbar.module.css";
 
@@ -32,10 +32,7 @@ export function Navbar() {
   }, [open]);
   return <header className={`${styles.header} ${scrolled || open ? styles.solid : ""}`}>
     <div className={`container ${styles.inner}`}>
-      <a href="#inicio" className={styles.logo} aria-label="Quechua Bolivia, inicio" onClick={() => setOpen(false)}>
-        <Image src="/branding/logo.webp" width={190} height={45} alt="QUECHUA BOLIVIA" priority />
-        <span className={styles.flag} role="img" aria-label="Bandera de Bolivia"><i /><i /><i /></span>
-      </a>
+      <BrandLogo priority onClick={() => setOpen(false)} />
       <nav id="main-navigation" aria-label="Navegación principal" ref={menu} className={`${styles.nav} ${open ? styles.open : ""}`}>
         {navigation.map((link) => <a key={link.href} href={link.href} aria-current={active === link.href ? "location" : undefined} onClick={() => { setOpen(false); setActive(link.href); }}>{link.label}</a>)}
       </nav>

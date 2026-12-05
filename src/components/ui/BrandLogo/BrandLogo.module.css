@@ -1,0 +1,10 @@
+.logo { position: relative; display: inline-block; flex-shrink: 0; width: 190px; line-height: 0; }
+.logo img { width: 100%; height: auto; display: block; }
+.flag { position: absolute; right: 45%; bottom: 4%; width: 11%; height: 24%; display: flex; flex-direction: column; border-radius: 1px; overflow: hidden; box-shadow: 0 0 0 1px rgba(16, 20, 16, .45); pointer-events: none; }
+.flag i { flex: 1; background: var(--color-bolivia-red); }
+.flag i:nth-child(2) { background: var(--color-bolivia-yellow); }
+.flag i:nth-child(3) { background: var(--color-bolivia-green); }
+
+@media (max-width: 700px) {
+  .logo { width: 158px; }
+}

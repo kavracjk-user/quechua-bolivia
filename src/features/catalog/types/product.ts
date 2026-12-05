@@ -1,11 +1,29 @@
+export interface ColorVariant {
+  id: string;
+  name: string;
+  hex: string;
+  sku: string;
+  imageFront: string;
+  imageBack?: string | null;
+  unavailableSizes?: string[];
+}
+
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
   name: string;
   brand: string | null;
   categoryId: string;
+  tag?: string;
   description: string;
   price: number | null;
+  currency?: string;
+  stockLabel?: string | null;
   images: string[];
   imageFront: string;
   imageBack?: string | null;
@@ -13,6 +31,9 @@ export interface Product {
   thumbnail?: string;
   sizes: string[];
   colors: string[];
+  colorVariants?: ColorVariant[];
+  specs?: ProductSpec[];
+  careNotes?: string[];
   featured: boolean;
   active: boolean;
   showcase?: {

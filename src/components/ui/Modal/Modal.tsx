@@ -23,7 +23,7 @@ export function Modal({ titleId, onClose, children, className = "", immersive = 
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   }
   return (
-    <dialog ref={dialog} aria-labelledby={titleId} className={`${styles.dialog} ${immersive ? styles.immersive : ""} ${className}`} onKeyDown={containFocus} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <dialog ref={dialog} aria-labelledby={titleId} className={`${styles.dialog} ${immersive ? styles.immersive : ""} ${className}`} onKeyDown={containFocus} onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className={styles.inner}>
         <button type="button" onClick={onClose} aria-label="Cerrar ventana" className={styles.close} autoFocus><X size={20} /></button>
         {children}
