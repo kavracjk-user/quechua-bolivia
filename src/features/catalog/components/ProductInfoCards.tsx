@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo/BrandLogo";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { getCategoryName } from "@/data/categories";
+import { ProductExtras } from "./ProductExtras";
 import { WhatsAppButton } from "@/features/contact/components/ContactProvider";
 import { formatCurrency } from "@/lib/formatCurrency";
 import type { ColorVariant, Product, ProductSpec } from "@/features/catalog/types/product";
@@ -251,6 +252,7 @@ export function ProductInfoCards({
               <FileText size={15} aria-hidden="true" />
               VER FICHA COMPLETA
             </button>
+            <ProductExtras product={product} variant={activeVariant} />
           </div>
         </section>
       </div>

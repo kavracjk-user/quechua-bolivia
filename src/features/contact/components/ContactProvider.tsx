@@ -5,6 +5,7 @@ import { Check, Copy, MessageCircle, ArrowUpRight } from "lucide-react";
 import { site } from "@/config/site";
 import { buildProductUrl, buildWhatsAppMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { Product } from "@/features/catalog/types/product";
+import { useStore } from "@/features/catalog/store/StoreProvider";
 import { Modal } from "@/components/ui/Modal/Modal";
 import styles from "./Contact.module.css";
 
@@ -37,7 +38,7 @@ export function ContactProvider({ children }: { children: ReactNode }) {
 
 const subscribeNoop = () => () => {};
 
-export function WhatsAppButton({ product, selection, children = "Consultar por WhatsApp", className = "button button-dark", compact = false }: { product?: Product; selection?: { size?: string; color?: string; sku?: string }; children?: ReactNode; className?: string; compact?: boolean }) {
+export function WhatsAppButton({ product, selection, message: customMessage, children = "Consultar por WhatsApp", className = "button button-dark", compact = false }: { product?: Product; selection?: { size?: string; color?: string; sku?: string }; message?: (url: string | undefined) => string; children?: ReactNode; className?: string; compact?: boolean }) {
   const openDemo = useContext(ContactContext);
   const origin = useSyncExternalStore(
     subscribeNoop,
@@ -45,8 +46,9 @@ export function WhatsAppButton({ product, selection, children = "Consultar por W
     () => site.url ?? "",
   );
   const productUrl = product ? buildProductUrl(product.slug, origin) : undefined;
-  const message = buildWhatsAppMessage(product, { ...selection, url: productUrl });
-  const url = !site.demo ? buildWhatsAppUrl(site.whatsapp, message) : null;
+  const message = customMessage ? customMessage(productUrl) : buildWhatsAppMessage(product, { ...selection, url: productUrl });
+  const phone = useStore().settings.whatsapp ?? site.whatsapp;
+  const url = !site.demo ? buildWhatsAppUrl(phone, message) : null;
   const label = compact ? `Consultar por WhatsApp: ${product?.name ?? site.name}` : undefined;
   const content = <><MessageCircle size={compact ? 18 : 17} aria-hidden="true" />{!compact && children}{!compact && <ArrowUpRight size={15} aria-hidden="true" />}</>;
   return url ? <a className={className} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>{content}</a> : <button className={className} type="button" aria-label={label} aria-haspopup="dialog" onClick={() => openDemo(message)}>{content}</button>;

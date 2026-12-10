@@ -5,6 +5,9 @@ export interface ColorVariant {
   sku: string;
   imageFront: string;
   imageBack?: string | null;
+  /** Ficha técnica (volante) de este color, subida desde el panel. */
+  specImage?: string | null;
+  specImageLarge?: string | null;
   unavailableSizes?: string[];
 }
 
@@ -22,6 +25,9 @@ export interface Product {
   tag?: string;
   description: string;
   price: number | null;
+  /** Precio anterior (tachado) cuando hay descuento. */
+  priceOriginal?: number | null;
+  gender?: "mujer" | "varon" | "unisex" | "na";
   currency?: string;
   stockLabel?: string | null;
   images: string[];

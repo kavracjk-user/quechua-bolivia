@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Backpack, Footprints, Mountain, Shirt, Tent, Wind } from "lucide-react";
 import { categories, getCategoryName } from "@/data/categories";
 import type { Product } from "@/features/catalog/types/product";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { useStore } from "@/features/catalog/store/StoreProvider";
 import { WhatsAppButton } from "@/features/contact/components/ContactProvider";
 import styles from "./Catalog.module.css";
 
@@ -19,25 +20,54 @@ const categoryIcons = { jacket: Shirt, wind: Wind, pants: PantsIcon, footprints:
 
 const PAGE_SIZE = 24;
 
-export function Catalog({ products }: { products: Product[] }) {
+const GENDER_FILTERS = [["mujer", "Mujer"], ["varon", "Varón"], ["unisex", "Unisex"]] as const;
+const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+export function Catalog({ products: sampleProducts }: { products: Product[] }) {
+  const store = useStore();
+  const products = store.products ?? sampleProducts;
+  const storeCategories = store.categories;
+  const filterCategories = useMemo(() => {
+    if (!storeCategories) return categories.map((item) => ({ id: item.id as string, name: item.name as string }));
+    const used = new Set(products.map((product) => product.categoryId));
+    return storeCategories.filter((item) => used.has(item.id));
+  }, [storeCategories, products]);
   const [category, setCategory] = useState("todos");
+  const [gender, setGender] = useState("todos");
+  const [colorFilter, setColorFilter] = useState("todos");
+  const [query, setQuery] = useState("");
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const activeProducts = products.filter((product) => product.active);
-  const visibleProducts = category === "todos" ? activeProducts : activeProducts.filter((product) => product.categoryId === category);
+  const activeProducts = useMemo(() => products.filter((product) => product.active), [products]);
+  const genders = GENDER_FILTERS.filter(([id]) => activeProducts.some((product) => product.gender === id));
+  const colorOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of activeProducts) for (const variant of product.colorVariants ?? []) counts.set(variant.name, (counts.get(variant.name) ?? 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name]) => name);
+  }, [activeProducts]);
+  const visibleProducts = useMemo(() => {
+    const text = normalize(query);
+    return activeProducts.filter((product) => (
+      (category === "todos" || product.categoryId === category)
+      && (gender === "todos" || product.gender === gender || product.gender === "unisex")
+      && (colorFilter === "todos" || product.colorVariants?.some((variant) => variant.name === colorFilter))
+      && (!text || normalize(`${product.name} ${product.id}`).includes(text))
+    ));
+  }, [activeProducts, category, gender, colorFilter, query]);
   const renderedProducts = visibleProducts.slice(0, visibleLimit);
   const remainingCount = Math.max(0, visibleProducts.length - renderedProducts.length);
   useEffect(() => {
     const updateFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       const value = params.get("categoria");
-      if (value && categories.some((item) => item.id === value)) setCategory(value);
+      if (value && (categories.some((item) => item.id === value) || filterCategories.some((item) => item.id === value))) setCategory(value);
       else setCategory("todos");
 
       const productSlug = params.get("producto");
       if (productSlug) {
         const matched = products.find((item) => item.active && item.slug === productSlug) ?? null;
         setSelectedProduct(matched);
+        if (matched) store.ensureDetail(matched.id);
       } else {
         setSelectedProduct(null);
       }
@@ -45,9 +75,11 @@ export function Catalog({ products }: { products: Product[] }) {
     updateFromUrl();
     window.addEventListener("popstate", updateFromUrl);
     return () => { window.removeEventListener("popstate", updateFromUrl); };
-  }, [products]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, filterCategories]);
   function openProduct(product: Product) {
     setSelectedProduct(product);
+    store.ensureDetail(product.id);
     const url = new URL(window.location.href);
     url.searchParams.set("producto", product.slug);
     window.history.replaceState(null, "", url);
@@ -59,9 +91,14 @@ export function Catalog({ products }: { products: Product[] }) {
     window.history.replaceState(null, "", url);
   }
   function syncProductUrl(product: Product) {
+    store.ensureDetail(product.id);
     const url = new URL(window.location.href);
     url.searchParams.set("producto", product.slug);
     window.history.replaceState(null, "", url);
+  }
+  function changeFilter(setter: (value: string) => void, value: string) {
+    setter(value);
+    setVisibleLimit(PAGE_SIZE);
   }
   function selectCategory(id: string, scroll = false) {
     setCategory(id);
@@ -96,10 +133,23 @@ export function Catalog({ products }: { products: Product[] }) {
         <div className={styles.filterBar}>
           <div className={styles.filters} role="group" aria-label="Filtrar productos por categoría">
             <button type="button" aria-pressed={category === "todos"} onClick={() => selectCategory("todos")}>Ver todos</button>
-            {categories.map((item) => <button type="button" key={item.id} aria-pressed={category === item.id} onClick={() => selectCategory(item.id)}>{item.name}</button>)}
+            {filterCategories.map((item) => <button type="button" key={item.id} aria-pressed={category === item.id} onClick={() => selectCategory(item.id)}>{item.name}</button>)}
           </div>
           <span className={styles.productCount} role="status">{visibleProducts.length} {visibleProducts.length === 1 ? "producto" : "productos"}</span>
         </div>
+        {store.products && <div className={styles.extraFilters}>
+          <label className={styles.searchBox}><span className="sr-only">Buscar por nombre o código</span><input type="search" placeholder="Buscar por nombre o código" value={query} onChange={(event) => changeFilter(setQuery, event.target.value)} /></label>
+          {genders.length > 0 && <div className={styles.filters} role="group" aria-label="Filtrar por género">
+            <button type="button" aria-pressed={gender === "todos"} onClick={() => changeFilter(setGender, "todos")}>Todos</button>
+            {genders.map(([id, label]) => <button type="button" key={id} aria-pressed={gender === id} onClick={() => changeFilter(setGender, id)}>{label}</button>)}
+          </div>}
+          {colorOptions.length > 1 && <label className={styles.colorSelect}><span className="sr-only">Filtrar por color</span>
+            <select value={colorFilter} onChange={(event) => changeFilter(setColorFilter, event.target.value)}>
+              <option value="todos">Todos los colores</option>
+              {colorOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>}
+        </div>}
         {visibleProducts.length > 0 ? <>
           <div className={styles.grid}>
             {renderedProducts.map((product, idx) => <article key={product.id} className={styles.productCard}>
@@ -111,7 +161,8 @@ export function Catalog({ products }: { products: Product[] }) {
               <div className={styles.cardCopy}>
                 <p className={styles.cardCategory}>{getCategoryName(product.categoryId)}</p>
                 <h3><button onClick={() => openProduct(product)} aria-haspopup="dialog">{product.name}</button></h3>
-                <div className={styles.cardBottom}><span>{formatCurrency(product.price)}</span><WhatsAppButton product={product} className={styles.whatsappIcon} compact /></div>
+                {(product.colorVariants?.length ?? 0) > 1 && <ul className={styles.swatches} aria-label="Colores disponibles">{product.colorVariants!.slice(0, 5).map((variant) => <li key={variant.id} title={variant.name} style={{ background: variant.hex }} />)}</ul>}
+                <div className={styles.cardBottom}><span>{product.priceOriginal && product.price !== null && product.priceOriginal > product.price && <s className={styles.oldPrice}>{formatCurrency(product.priceOriginal)}</s>} {formatCurrency(product.price)}</span><WhatsAppButton product={product} className={styles.whatsappIcon} compact /></div>
               </div>
             </article>)}
           </div>

@@ -7,6 +7,14 @@ export function buildProductUrl(slug: string, baseUrl?: string | null) {
   return `${baseUrl.replace(/\/$/, "")}${path}`;
 }
 
+export function buildPaymentMessage(product: Product, selection?: { color?: string; url?: string }) {
+  const lines = ["Hola, QUECHUA BOLIVIA. Ya realicé el pago por Yape de este producto:", "", `Producto: ${product.name}`, `Código: ${product.id}`];
+  if (selection?.color) lines.push(`Color: ${selection.color}`);
+  if (product.price !== null) lines.push(`Monto: ${product.currency ?? "Bs. "}${product.price}`);
+  if (selection?.url) lines.push("", "Enlace del producto:", selection.url);
+  return [...lines, "", "Adjunto mi comprobante. ¿Me confirman la entrega?"].join("\n");
+}
+
 export function buildWhatsAppMessage(
   product?: Product,
   selection?: { size?: string; color?: string; sku?: string; url?: string },
@@ -22,8 +30,8 @@ export function buildWhatsAppMessage(
     `Producto: ${product.name}`,
     `Código: ${code}`,
     `Categoría: ${getCategoryName(product.categoryId)}`,
-    `Detalle: ${product.description}`,
   ];
+  if (product.description) lines.push(`Detalle: ${product.description}`);
   if (selection?.size && product.sizes.includes(selection.size)) lines.push(`Talla: ${selection.size}`);
   const hasColor = Boolean(selection?.color && (product.colors.includes(selection.color) || matchedVariant));
   if (hasColor && selection?.color) lines.push(`Color: ${selection.color}`);

@@ -7,6 +7,12 @@ export const categories = [
   { id: "camping", name: "Camping", image: "/images/bolivia/salar-de-uyuni-card.webp", icon: "tent" },
 ] as const;
 
+/** Categorías creadas desde el panel (se registran al cargar el catálogo). */
+let extraCategories = new Map<string, string>();
+export function registerCategories(list: { id: string; name: string }[]) {
+  extraCategories = new Map(list.map((category) => [category.id, category.name]));
+}
+
 export function getCategoryName(id: string) {
-  return categories.find((category) => category.id === id)?.name ?? id;
+  return categories.find((category) => category.id === id)?.name ?? extraCategories.get(id) ?? id;
 }

@@ -1,0 +1,11 @@
+.modal { width: min(94vw, 560px); }
+.content { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 28px 22px 26px; max-height: 90dvh; overflow: auto; }
+.content h2 { margin: 0; font-size: clamp(20px, 5vw, 26px); }
+.ficha { width: 100%; height: auto; border-radius: 6px; background: #f2f3ee; }
+.qr { width: min(72vw, 280px); height: auto; border-radius: 10px; background: white; padding: 10px; border: 1px solid #d9dbd1; }
+.price { margin: 0; font-size: 18px; }
+.price s { color: #8a9080; margin-right: 6px; }
+.holder, .valid { margin: 0; font-size: 13px; color: #4f5848; }
+.valid { font-size: 11px; }
+.steps { text-align: left; margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; max-width: 340px; }
+.notice { margin: 0; padding: 14px; background: #f3efe0; border-radius: 6px; font-size: 14px; }
