@@ -2,7 +2,7 @@ export const site = {
   name: "QUECHUA BOLIVIA",
   slogan: "Más allá del camino.",
   description: "Somos una tienda especializada en indumentaria y equipamiento outdoor, pensada para quienes disfrutan del senderismo, el trekking, la montaña y la vida al aire libre.",
-  whatsapp: "+59177105330" as string | null,
+  whatsapp: "+59172773887" as string | null,
   email: null as string | null,
   social: [] as { name: string; url: string }[],
   address: null as string | null,

@@ -11,3 +11,5 @@ playwright-report/
 artifacts/*
 !artifacts/original-resources.sha256.json
 !artifacts/performance-summary.json
+
+.vercel

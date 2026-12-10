@@ -1,0 +1,20 @@
+name = "quechua-bolivia"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+
+# El sitio estático (carpeta out/) y la API viven en el mismo dominio.
+[assets]
+directory = "../out"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/img/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quechua-bolivia"
+database_id = "REEMPLAZAR_AL_CREAR_LA_BASE"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "quechua-bolivia-images"
+
+# Secretos (no van aquí): wrangler secret put ADMIN_PASSWORD_HASH / SESSION_SECRET

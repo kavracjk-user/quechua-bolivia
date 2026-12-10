@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "plugins": [], "incremental": false, "types": ["node"], "lib": ["esnext", "dom"] },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}
