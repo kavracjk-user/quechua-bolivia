@@ -1,0 +1,54 @@
+// Convención de nombres para la carga masiva:  CODIGO_color_frente.jpg  CODIGO_color_espalda.jpg  CODIGO_color_ficha.jpg
+// Sin color:  CODIGO_frente.jpg  (se usa el color "Único")
+export type UploadSlot = "front" | "back" | "spec";
+
+const ALIASES: Record<string, UploadSlot> = {
+  frente: "front", delantera: "front", delantero: "front", front: "front", f: "front",
+  espalda: "back", trasera: "back", trasero: "back", atras: "back", back: "back", b: "back",
+  ficha: "spec", tecnica: "spec", fichatecnica: "spec", spec: "spec",
+};
+const DEFAULT_COLOR = "Único";
+
+export interface ParsedName { code: string; color: string; slot: UploadSlot }
+
+function plain(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s-]+/g, "");
+}
+
+function titleCase(text: string): string {
+  const t = text.trim().replace(/\s+/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+}
+
+export function parseImageName(filename: string): ParsedName | null {
+  const base = filename.replace(/^.*[\\/]/, "").replace(/\.[A-Za-z0-9]{2,5}$/, "");
+  const parts = base.split("_").map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const code = parts[0].toUpperCase();
+  if (!/^[A-Z0-9][A-Z0-9-]{1,23}$/.test(code)) return null;
+  const slot = ALIASES[plain(parts[parts.length - 1])];
+  if (!slot) return null;
+  const color = parts.length > 2 ? titleCase(parts.slice(1, -1).join(" ")) : DEFAULT_COLOR;
+  return { code, color, slot };
+}
+
+export interface BulkGroup { code: string; colors: Map<string, Partial<Record<UploadSlot, number>>> }
+
+/** Agrupa archivos por producto y color. Devuelve también los que no cumplen la convención. */
+export function groupUploads(names: string[]): { groups: Map<string, BulkGroup>; rejected: number[]; duplicates: number[] } {
+  const groups = new Map<string, BulkGroup>();
+  const rejected: number[] = [];
+  const duplicates: number[] = [];
+  names.forEach((name, index) => {
+    const parsed = parseImageName(name);
+    if (!parsed) { rejected.push(index); return; }
+    let group = groups.get(parsed.code);
+    if (!group) { group = { code: parsed.code, colors: new Map() }; groups.set(parsed.code, group); }
+    const key = parsed.color;
+    const slots = group.colors.get(key) ?? {};
+    if (slots[parsed.slot] !== undefined) { duplicates.push(index); return; }
+    slots[parsed.slot] = index;
+    group.colors.set(key, slots);
+  });
+  return { groups, rejected, duplicates };
+}
