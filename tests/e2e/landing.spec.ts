@@ -131,7 +131,7 @@ test("Gestos horizontales en el visor conservan el desplazamiento vertical", asy
   await expect(page.getByRole("heading", { name: "Cortaviento verde oliva." })).toBeVisible();
 });
 
-test("La consulta desde el visor enlaza a WhatsApp 77105330 con producto, detalles y enlace exacto", async ({ page }) => {
+test("La consulta desde el visor enlaza a WhatsApp 72773887 con producto, detalles y enlace exacto", async ({ page }) => {
   await page.getByRole("button", { name: "Ver detalles de Chaqueta acolchada azul" }).click();
   await page.getByRole("button", { name: "Ver Calzado de senderismo oscuro", exact: true }).click();
   await expect(page).toHaveURL(/\?producto=calzado-senderismo-oscuro/);
@@ -139,7 +139,7 @@ test("La consulta desde el visor enlaza a WhatsApp 77105330 con producto, detall
   const waLink = viewer.getByRole("link", { name: "Consultar por WhatsApp", exact: true });
   await expect(waLink).toBeVisible();
   const href = await waLink.getAttribute("href");
-  expect(href).toMatch(/^https:\/\/wa\.me\/59177105330\?text=/);
+  expect(href).toMatch(/^https:\/\/wa\.me\/59172773887\?text=/);
   const text = new URL(href!).searchParams.get("text") ?? "";
   expect(text).toContain("Producto: Calzado de senderismo oscuro");
   expect(text).toContain("Código: QB-006");
@@ -193,7 +193,7 @@ test("Enlace directo ?producto= abre el modelo y genera mensaje de WhatsApp comp
   await expect(dialog).toBeVisible();
   const cardWa = page.locator("#coleccion").getByRole("link", { name: "Consultar por WhatsApp: Mochila de trekking", exact: true });
   const href = await cardWa.getAttribute("href");
-  expect(href).toMatch(/^https:\/\/wa\.me\/59177105330\?text=/);
+  expect(href).toMatch(/^https:\/\/wa\.me\/59172773887\?text=/);
   const text = new URL(href!).searchParams.get("text") ?? "";
   expect(text).toContain("Producto: Mochila de trekking");
   expect(text).toContain("Código: QB-004");

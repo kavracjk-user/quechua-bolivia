@@ -46,7 +46,7 @@ for (const profile of profiles) {
       const waBox = await waLink.boundingBox();
       expect(waBox!.height).toBeGreaterThanOrEqual(44);
       const waHref = await waLink.getAttribute("href");
-      expect(waHref).toMatch(/^https:\/\/wa\.me\/59177105330\?text=/);
+      expect(waHref).toMatch(/^https:\/\/wa\.me\/59172773887\?text=/);
       expect(new URL(waHref!).searchParams.get("text")).toContain("Código: QB-006");
       await expect(viewer.getByRole("button", { name: "Cerrar ventana" })).toBeInViewport();
       await viewer.getByRole("button", { name: "Cerrar ventana" }).tap();

@@ -38,7 +38,7 @@ test("Los datos comerciales desconocidos se mantienen ausentes y WhatsApp usa el
     assert.equal(product.price, null); assert.equal(product.brand, null);
     assert.deepEqual(product.sizes, []); assert.deepEqual(product.colors, []);
   }
-  assert.equal(site.whatsapp, "+59177105330"); assert.equal(site.address, null); assert.equal(site.hours, null); assert.equal(site.demo, false);
+  assert.equal(site.whatsapp, "+59172773887"); assert.equal(site.address, null); assert.equal(site.hours, null); assert.equal(site.demo, false);
 });
 test("Inactivos se excluyen de todos los accesos y destacados admite cantidades nuevas", () => {
   const inactive = { ...products[0], id: "inactive", slug: "inactive", active: false, featured: true };
@@ -62,8 +62,8 @@ test("Búsqueda por código y slug", () => {
 test("WhatsApp codifica correctamente mensaje, código, detalles, enlace y caracteres especiales", () => {
   const urlProducto = buildProductUrl(products[0].slug, "https://quechua-bolivia.example");
   const message = buildWhatsAppMessage(products[0], { url: urlProducto });
-  const url = buildWhatsAppUrl("+59177105330", message);
-  assert.ok(url); assert.equal(new URL(url).pathname, "/59177105330");
+  const url = buildWhatsAppUrl("+59172773887", message);
+  assert.ok(url); assert.equal(new URL(url).pathname, "/59172773887");
   assert.equal(new URL(url).searchParams.get("text"), message);
   assert.ok(message.includes("Código: QB-001"));
   assert.ok(message.includes("Categoría: Chaquetas"));
