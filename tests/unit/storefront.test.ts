@@ -59,5 +59,5 @@ test("enlace compartido: usa el código, se codifica y no admite nada más", asy
   assert.equal(buildProductUrl("QB-0002", "https://tienda.test/"), "https://tienda.test/?producto=QB-0002");
   assert.equal(buildProductUrl('x"><script>', "https://tienda.test"), "https://tienda.test/?producto=x%22%3E%3Cscript%3E");
   const p = toStoreProduct({ ...base, price: 200, colors: [{ name: "A", hex: null, front: "f", back: null }] })!;
-  assert.match(buildPaymentMessage(p, { color: "Celeste", url: "https://tienda.test/?producto=QB-1" }), /Monto: Bs\. 200[\s\S]*Color: Celeste[\s\S]*producto=QB-1/);
+  assert.match(buildPaymentMessage(p, { color: "Celeste", url: "https://tienda.test/?producto=QB-1" }), /Color: Celeste[\s\S]*Monto: Bs\. 200[\s\S]*producto=QB-1/);
 });
