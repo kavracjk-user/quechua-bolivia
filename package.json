@@ -12,7 +12,7 @@
     "test:api": "node --no-warnings --test api/test/*.test.ts",
     "api:dev": "wrangler dev --config api/wrangler.toml",
     "api:deploy": "wrangler deploy --config api/wrangler.toml",
-    "api:db:init": "wrangler d1 execute quechua-bolivia --file api/schema.sql --config api/wrangler.toml",
+    "api:db:init": "wrangler d1 execute quechua-bolivia --remote --file api/schema.sql --config api/wrangler.toml",
     "api:hash": "node scripts/hash-password.mjs",
     "test:e2e": "playwright test",
     "assets": "node scripts/prepare-assets.mjs",
