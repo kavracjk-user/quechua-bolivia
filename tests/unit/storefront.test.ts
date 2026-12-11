@@ -53,3 +53,11 @@ test("modo demostración: sin datos usa los ejemplos; con datos del panel muestr
   assert.equal(store.detailed, true);
   assert.equal(store.settings.whatsapp, "59172773887");
 });
+
+test("enlace compartido: usa el código, se codifica y no admite nada más", async () => {
+  const { buildProductUrl, buildPaymentMessage } = await import("../../src/lib/whatsapp.ts");
+  assert.equal(buildProductUrl("QB-0002", "https://tienda.test/"), "https://tienda.test/?producto=QB-0002");
+  assert.equal(buildProductUrl('x"><script>', "https://tienda.test"), "https://tienda.test/?producto=x%22%3E%3Cscript%3E");
+  const p = toStoreProduct({ ...base, price: 200, colors: [{ name: "A", hex: null, front: "f", back: null }] })!;
+  assert.match(buildPaymentMessage(p, { color: "Celeste", url: "https://tienda.test/?producto=QB-1" }), /Monto: Bs\. 200[\s\S]*Color: Celeste[\s\S]*producto=QB-1/);
+});

@@ -3,12 +3,14 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, LazyMotion, m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCw, ScanLine } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCw, ScanLine, FileText } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo/BrandLogo";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { getCategoryName } from "@/data/categories";
 import type { ColorVariant, Product } from "@/features/catalog/types/product";
 import { ProductInfoCards } from "./ProductInfoCards";
+import { useStore } from "@/features/catalog/store/StoreProvider";
+import { ViewerUiContext, useViewerUi } from "./viewerUi";
 import styles from "./ProductViewer.module.css";
 
 const loadAnimationFeatures = () => import("@/features/showcase/components/motion-features").then((module) => module.default);
@@ -82,6 +84,8 @@ function ProductScene({
   onGoHome,
 }: ProductSceneProps) {
   const reduceMotion = Boolean(useReducedMotion());
+  const storeMode = useStore().products !== null;
+  const { setFichaOpen } = useViewerUi();
   const tooltipId = useId();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -113,7 +117,7 @@ function ProductScene({
       exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
       transition={{ duration: reduceMotion ? 0 : 0.32 }}
     >
-      <div className={`${styles.visual} ${product.categoryId === "calzados" ? styles.footwear : ""}`}>
+      <div className={`${styles.visual} ${product.categoryId === "calzados" ? styles.footwear : ""} ${storeMode ? styles.stageLight : ""}`}>
         <div className={styles.contourClip} aria-hidden="true"><div className={styles.contours} /></div>
         <span className={styles.visualTop}><ScanLine size={13} /> VISTA DEL PRODUCTO</span>
 
@@ -136,6 +140,24 @@ function ProductScene({
               <ChevronRight size={20} strokeWidth={1.35} />
             </button>
           </>
+        )}
+
+        {storeMode && activeVariant && (
+          <div className={styles.thumbColumn} role="group" aria-label="Imágenes del producto">
+            <button type="button" aria-label="Ver parte delantera" aria-pressed={!isFlipped} onClick={() => { if (isFlipped) onToggleFlip(); }}>
+              <Image src={activeVariant.imageFront} alt="" width={56} height={64} unoptimized />
+            </button>
+            {activeVariant.imageBack && (
+              <button type="button" aria-label="Ver parte trasera" aria-pressed={isFlipped} onClick={() => { if (!isFlipped) onToggleFlip(); }}>
+                <Image src={activeVariant.imageBack} alt="" width={56} height={64} unoptimized />
+              </button>
+            )}
+            {activeVariant.specImage && (
+              <button type="button" aria-label="Ver ficha técnica" aria-haspopup="dialog" onClick={() => setFichaOpen(true)}>
+                <FileText size={22} aria-hidden="true" /><span>Ficha</span>
+              </button>
+            )}
+          </div>
         )}
 
         <div className={styles.garmentStage}>
@@ -336,6 +358,7 @@ export function ProductViewer({
   ]);
   const [hasNavigated, setHasNavigated] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [fichaOpen, setFichaOpen] = useState(false);
   const [flipCycle, setFlipCycle] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
@@ -459,6 +482,7 @@ export function ProductViewer({
 
   return (
     <Modal titleId="product-detail-title" onClose={onClose} immersive>
+      <ViewerUiContext.Provider value={{ fichaOpen, setFichaOpen }}>
       <LazyMotion features={loadAnimationFeatures} strict>
         <div ref={viewerRef} className={styles.viewer} onKeyDown={onKeyDown}>
           <header className={styles.header}>
@@ -552,6 +576,7 @@ export function ProductViewer({
           </p>
         </div>
       </LazyMotion>
+      </ViewerUiContext.Provider>
     </Modal>
   );
 }

@@ -11,7 +11,7 @@ run_worker_first = ["/api/*", "/img/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "quechua-bolivia"
-database_id = "REEMPLAZAR_AL_CREAR_LA_BASE"
+database_id = "61d29e62-11f2-483d-8188-29b1183135be"
 
 [[r2_buckets]]
 binding = "IMAGES"

@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo/BrandLogo";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { getCategoryName } from "@/data/categories";
 import { ProductExtras } from "./ProductExtras";
+import { useStore } from "@/features/catalog/store/StoreProvider";
 import { WhatsAppButton } from "@/features/contact/components/ContactProvider";
 import { formatCurrency } from "@/lib/formatCurrency";
 import type { ColorVariant, Product, ProductSpec } from "@/features/catalog/types/product";
@@ -52,6 +53,8 @@ export function ProductInfoCards({
   onSelectSize,
   onGoHome,
 }: ProductInfoCardsProps) {
+  /** Con datos del panel el producto es el protagonista: solo precio, color, talla y contacto. */
+  const compact = useStore().products !== null;
   const [fullSpecOpen, setFullSpecOpen] = useState(false);
   const [specSide, setSpecSide] = useState<"front" | "back">("front");
   const reduceMotion = Boolean(useReducedMotion());
@@ -87,7 +90,7 @@ export function ProductInfoCards({
         <section className={styles.card} aria-label="Ficha técnica del producto">
           <div className={styles.categoryRow}>
             <span className={styles.categoryName}>{categoryLabel}</span>
-            <span className={styles.tagBadge}>{product.tag ?? "Colección Outdoor"}</span>
+            {!compact && <span className={styles.tagBadge}>{product.tag ?? "Colección Outdoor"}</span>}
           </div>
 
           <m.h2
@@ -104,26 +107,26 @@ export function ProductInfoCards({
 
           {product.brand && <p className={styles.brand}>{product.brand}</p>}
 
-          <m.p
+          {(!compact || product.description) && <m.p
             key={`desc-${product.id}`}
-            className={styles.description}
+            className={`${styles.description} ${compact ? styles.descriptionCompact : ""}`}
             initial={animateMicro ? { opacity: 0, y: 10 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={microTransitionDelayed}
           >
             {product.description}
-          </m.p>
+          </m.p>}
 
-          <div className={styles.specsGrid}>
+          {!compact && <div className={styles.specsGrid}>
             {displaySpecs.map((spec) => (
               <div key={spec.label} className={styles.specCell}>
                 <span className={styles.specLabel}>{spec.label}</span>
                 <span className={styles.specValue}>{spec.value}</span>
               </div>
             ))}
-          </div>
+          </div>}
 
-          <div className={styles.slugRow}>
+          {!compact && <div className={styles.slugRow}>
             <button
               type="button"
               className={styles.slugLink}
@@ -132,7 +135,7 @@ export function ProductInfoCards({
               /productos/{product.slug}
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
-          </div>
+          </div>}
         </section>
 
         {/* Tarjeta Inferior: Precio, Variantes y Acciones */}
@@ -145,17 +148,18 @@ export function ProductInfoCards({
               animate={{ opacity: 1, y: 0 }}
               transition={microTransitionDelayed}
             >
+              {compact && product.priceOriginal != null && product.price !== null && product.priceOriginal > product.price && <s className={styles.oldPrice}>{formatCurrency(product.priceOriginal)}</s>}
               {priceDisplay}
             </m.p>
-            <span className={styles.stockBadge}>
+            {!compact && <span className={styles.stockBadge}>
               {product.stockLabel ?? "Disponible bajo consulta"}
-            </span>
+            </span>}
           </div>
 
-          <p className={styles.skuLine}>
+          {!compact && <p className={styles.skuLine}>
             <span className={styles.skuLabel}>SKU:</span>{" "}
             <strong className={styles.skuValue}>{activeSku}</strong>
-          </p>
+          </p>}
 
           {hasVariants ? (
             <div className={styles.selectorBlock}>
@@ -243,7 +247,7 @@ export function ProductInfoCards({
               selection={{ size: selectedSize, color: activeColorName, sku: activeSku }}
               className={styles.whatsappButton}
             />
-            <button
+            {!compact && <button
               type="button"
               className={styles.specButton}
               aria-haspopup="dialog"
@@ -251,7 +255,7 @@ export function ProductInfoCards({
             >
               <FileText size={15} aria-hidden="true" />
               VER FICHA COMPLETA
-            </button>
+            </button>}
             <ProductExtras product={product} variant={activeVariant} />
           </div>
         </section>

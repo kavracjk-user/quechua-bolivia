@@ -33,6 +33,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     loadStore().then((result) => {
       if (!alive) return;
       if (result) {
+        result.categories = [...result.categories, { id: "otros", name: "Otros" }];
         registerCategories(result.categories);
         detailed.current = result.detailed;
         setData(result);

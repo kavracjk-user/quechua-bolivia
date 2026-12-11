@@ -19,4 +19,16 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   }
 }
 
-export default { fetch: (request: Request, env: Env) => handle(request, env) };
+/** Cabeceras de seguridad para lo que responde el Worker (la API y las imágenes). Las páginas llevan las suyas desde public/_headers. */
+export function withSecurityHeaders(response: Response, url: URL): Response {
+  if (response.status === 101) return response;
+  const out = new Response(response.body, response);
+  out.headers.set("x-content-type-options", "nosniff");
+  out.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  out.headers.set("cross-origin-resource-policy", "same-origin");
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/img/")) out.headers.set("content-security-policy", "default-src 'none'; frame-ancestors 'none'");
+  if (url.pathname.startsWith("/api/admin/")) out.headers.set("cache-control", "no-store");
+  return out;
+}
+
+export default { fetch: async (request: Request, env: Env) => withSecurityHeaders(await handle(request, env), new URL(request.url)) };

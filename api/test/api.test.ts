@@ -218,3 +218,19 @@ test("rendimiento: 1.500 productos × 3 colores", async () => {
   const found = await (await call(env, "GET", "/api/admin/products?q=QB-0777", { cookie })).json();
   assert.equal(found.total, 1);
 });
+
+test("seguridad: cabeceras en API e imágenes y sin caché en el panel", async () => {
+  const { env } = await makeEnv();
+  const { withSecurityHeaders } = await import("../src/index.ts");
+  const wrap = async (path: string, init?: { cookie?: string }) => {
+    const res = await call(env, "GET", path, init);
+    return withSecurityHeaders(res, new URL(`https://tienda.test${path}`));
+  };
+  const pub = await wrap("/api/health");
+  assert.equal(pub.headers.get("x-content-type-options"), "nosniff");
+  assert.match(pub.headers.get("content-security-policy") ?? "", /default-src 'none'/);
+  assert.equal(pub.headers.get("cross-origin-resource-policy"), "same-origin");
+  const admin = await wrap("/api/admin/me");
+  assert.equal(admin.status, 401);
+  assert.equal(admin.headers.get("cache-control"), "no-store");
+});

@@ -110,3 +110,9 @@
 .oldPrice { color: #8a9080; font-weight: 400; margin-right: 4px; }
 .swatches { display: flex; gap: 5px; list-style: none; padding: 0; margin: 6px 0 0; }
 .swatches li { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #0003; }
+
+.categoryStore { background: #e9eadf !important; }
+.categoryProductImage { object-fit: contain; padding: 16px 16px 70px; mix-blend-mode: multiply; transition: transform .5s var(--ease-out); }
+.categoryStore:hover .categoryProductImage { transform: scale(1.05); }
+.categoryStore .categoryShade { background: linear-gradient(0deg, #101813f2 0%, #1018139c 34%, #10181300 62%); }
+.cardImageBlend { mix-blend-mode: multiply; }

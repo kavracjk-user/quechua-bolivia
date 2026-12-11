@@ -3,7 +3,7 @@
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Backpack, Footprints, Mountain, Shirt, Tent, Wind } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Backpack, Footprints, Mountain, Shirt, Tag, Tent, Wind } from "lucide-react";
 import { categories, getCategoryName } from "@/data/categories";
 import type { Product } from "@/features/catalog/types/product";
 import { formatCurrency } from "@/lib/formatCurrency";
@@ -32,6 +32,11 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
     const used = new Set(products.map((product) => product.categoryId));
     return storeCategories.filter((item) => used.has(item.id));
   }, [storeCategories, products]);
+  /** Con datos del panel, las tarjetas son las categorías que realmente tienen productos, con la foto de uno de ellos. */
+  const categoryCards = useMemo(() => {
+    if (!storeCategories) return categories.map((item) => ({ id: item.id as string, name: item.name as string, image: item.image as string, icon: item.icon as keyof typeof categoryIcons | "tag", fromStore: false }));
+    return filterCategories.map((item) => ({ id: item.id, name: item.name, image: products.find((product) => product.categoryId === item.id)?.thumbnail ?? "", icon: "tag" as const, fromStore: true }));
+  }, [storeCategories, filterCategories, products]);
   const [category, setCategory] = useState("todos");
   const [gender, setGender] = useState("todos");
   const [colorFilter, setColorFilter] = useState("todos");
@@ -60,12 +65,14 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
     const updateFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       const value = params.get("categoria");
-      if (value && (categories.some((item) => item.id === value) || filterCategories.some((item) => item.id === value))) setCategory(value);
+      if (value && (storeCategories ? filterCategories : categories).some((item) => item.id === value)) setCategory(value);
       else setCategory("todos");
 
       const productSlug = params.get("producto");
       if (productSlug) {
-        const matched = products.find((item) => item.active && item.slug === productSlug) ?? null;
+        // el enlace compartido usa el código del producto (QB-0001); también se acepta el slug
+        const key = productSlug.slice(0, 80).toLowerCase();
+        const matched = products.find((item) => item.active && (item.slug === productSlug || item.id.toLowerCase() === key)) ?? null;
         setSelectedProduct(matched);
         if (matched) store.ensureDetail(matched.id);
       } else {
@@ -76,7 +83,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
     window.addEventListener("popstate", updateFromUrl);
     return () => { window.removeEventListener("popstate", updateFromUrl); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, filterCategories]);
+  }, [products, filterCategories, storeCategories]);
   function openProduct(product: Product) {
     setSelectedProduct(product);
     store.ensureDetail(product.id);
@@ -114,11 +121,12 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
       <div className="container">
         <div className={styles.categoriesHeading}><p className="eyebrow">ENCUENTRA TU EQUIPO</p><h2 id="categories-title" className="section-title">Equípate para tu próxima aventura<span>.</span></h2><p>Cada camino es diferente. Tu equipo también.</p></div>
         <div className={styles.categories}>
-          {categories.map((item, index) => {
-            const Icon = categoryIcons[item.icon];
-            return <button type="button" key={item.id} className={`${styles.categoryCard} ${category === item.id ? styles.categoryActive : ""}`} onClick={() => selectCategory(item.id, true)} aria-label={`Explorar ${item.name}`}>
-              <span className={styles.categoryNumber} aria-hidden="true">0{index + 1}</span>
-              <Image src={item.image} alt="" fill sizes="(max-width: 600px) 42vw, (max-width: 900px) 28vw, 16vw" className={item.id === "camping" ? styles.campingImage : styles.categoryImage} />
+          {categoryCards.map((item, index) => {
+            const Icon = item.icon === "tag" ? Tag : categoryIcons[item.icon];
+            const number = String(index + 1).padStart(2, "0");
+            return <button type="button" key={item.id} className={`${styles.categoryCard} ${item.fromStore ? styles.categoryStore : ""} ${category === item.id ? styles.categoryActive : ""}`} onClick={() => selectCategory(item.id, true)} aria-label={`Explorar ${item.name}`}>
+              <span className={styles.categoryNumber} aria-hidden="true">{number}</span>
+              {item.image && <Image src={item.image} alt="" fill sizes="(max-width: 600px) 42vw, (max-width: 900px) 28vw, 16vw" unoptimized={item.fromStore} className={item.fromStore ? styles.categoryProductImage : item.id === "camping" ? styles.campingImage : styles.categoryImage} />}
               <span className={styles.categoryShade} />
               <span className={styles.categoryName}><Icon size={23} strokeWidth={1.25} />{item.name}</span>
               <ArrowUpRight size={15} className={styles.categoryArrow} />
@@ -155,7 +163,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
             {renderedProducts.map((product, idx) => <article key={product.id} className={styles.productCard}>
               <button className={styles.productVisual} onClick={() => openProduct(product)} aria-label={`Ver detalles de ${product.name}`} aria-haspopup="dialog">
                 <span className={styles.productCode}>{product.id}</span>
-                <Image src={product.thumbnail ?? product.imageFront ?? product.showcaseImage} alt={product.name} width={440} height={520} sizes="(max-width: 600px) 45vw, (max-width: 1100px) 30vw, 16vw" loading={idx < 6 ? "eager" : "lazy"} className={styles.cardImage} />
+                <Image src={product.thumbnail ?? product.imageFront ?? product.showcaseImage} alt={product.name} width={440} height={520} sizes="(max-width: 600px) 45vw, (max-width: 1100px) 30vw, 16vw" loading={idx < 6 ? "eager" : "lazy"} unoptimized={Boolean(store.products)} className={`${styles.cardImage} ${store.products ? styles.cardImageBlend : ""}`} />
                 <span className={styles.viewDetails}>Ver detalles <ArrowUpRight size={14} /></span>
               </button>
               <div className={styles.cardCopy}>
@@ -174,7 +182,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
             </div>
           )}
         </> : <div className={styles.empty}>
-          <Tent size={42} strokeWidth={1} /><p className="eyebrow">LA AVENTURA CONTINÚA</p><h3>Estamos preparando nuevos caminos.</h3><p>Aún no hay productos de {getCategoryName(category).toLowerCase()} en la colección. Consulta con nosotros por el equipo que buscas.</p><div><WhatsAppButton>Consultar por camping</WhatsAppButton><button className={styles.resetFilter} onClick={() => selectCategory("todos")}>Ver todos los productos <ArrowRight size={14} /></button></div>
+          <Tent size={42} strokeWidth={1} /><p className="eyebrow">LA AVENTURA CONTINÚA</p><h3>Estamos preparando nuevos caminos.</h3><p>{category === "todos" && !query ? "Aún no hay productos en la colección." : "No encontramos productos con esos filtros."} Consulta con nosotros por el equipo que buscas.</p><div><WhatsAppButton>{category === "todos" ? "Consultar por WhatsApp" : `Consultar por ${getCategoryName(category).toLowerCase()}`}</WhatsAppButton><button className={styles.resetFilter} onClick={() => selectCategory("todos")}>Ver todos los productos <ArrowRight size={14} /></button></div>
         </div>}
         <div className={styles.catalogFoot}><Mountain size={16} strokeWidth={1.4} /><p>¿Encontraste tu próximo compañero de aventura? <span>Consulta los detalles con nosotros.</span></p><span>EXPLORA. EQUÍPATE. SAL.</span></div>
       </div>

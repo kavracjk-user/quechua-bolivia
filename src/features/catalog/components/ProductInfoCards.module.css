@@ -132,3 +132,6 @@
   .specButton { min-height: 44px; }
   .breadcrumbBack { min-height: 44px; }
 }
+
+.descriptionCompact { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+.oldPrice { font-family: var(--font-body); font-size: .5em; font-weight: 500; color: #9aa592; margin-right: 10px; }

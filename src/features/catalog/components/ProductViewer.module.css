@@ -165,3 +165,20 @@
   .flipControl { bottom: 38px; }
   .footer { position: static; }
 }
+
+/* Productos del panel: escenario claro para que la foto resalte y la columna de imágenes a la izquierda. */
+.stageLight .garmentStage { background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ecede4 100%); border-radius: 18px; width: calc(100% - 88px); margin-left: 88px; }
+.stageLight .contourClip, .stageLight .floor { display: none; }
+.stageLight .productImage { mix-blend-mode: multiply; filter: none; }
+.stageLight .imageButton { padding: 20px 48px 64px; }
+.stageLight .stageArrow { background: #1a271ecc; }
+.thumbColumn { position: absolute; left: 0; top: 0; bottom: 98px; display: flex; flex-direction: column; justify-content: center; gap: 10px; z-index: 4; }
+.thumbColumn button { width: 72px; height: 82px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 5px; border-radius: 10px; border: 1px solid #b7c48b40; background: #f4f4ee; color: #26331f; font-size: 10px; font-weight: 700; cursor: pointer; }
+.thumbColumn button[aria-pressed=true] { border-color: #b7c48b; box-shadow: 0 0 0 2px #b7c48b; }
+.thumbColumn img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+@media(max-width: 760px) {
+  .stageLight .garmentStage { width: 100%; margin-left: 0; }
+  .thumbColumn { left: 6px; top: 8px; bottom: auto; justify-content: flex-start; gap: 6px; }
+  .thumbColumn button { width: 46px; height: 54px; padding: 3px; font-size: 8px; border-radius: 8px; }
+  .stageLight .imageButton { padding: 18px 40px 84px 58px; }
+}
