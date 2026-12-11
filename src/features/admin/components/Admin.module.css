@@ -1,4 +1,4 @@
-.shell { min-height: 100vh; background: var(--color-carbon); color: var(--color-snow); font-family: var(--font-body); }
+.shell { display: flow-root; min-height: 100vh; background: var(--color-carbon); color: var(--color-snow); font-family: var(--font-body); }
 .shell h1, .shell h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .03em; margin: 0; }
 .shell h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .shell h2 { font-size: 1.25rem; margin-bottom: var(--space-4); }
