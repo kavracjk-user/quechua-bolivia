@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { runBulk, type BulkProgress } from "../lib/bulk";
 import { groupUploads } from "../lib/filenames";
 import { makeSlotFiles } from "../lib/imageCompress";
+import { fetchGeneratedCatalogSummary, importGeneratedCatalog } from "../lib/importGeneratedCatalog";
 import { GENDER_LABELS, type Gender } from "../types";
 import type { AdminContext } from "./context";
 import styles from "./Admin.module.css";
@@ -12,8 +13,9 @@ const IMAGE = /\.(jpe?g|png|webp)$/i;
 const FOLDER_ATTRS = { webkitdirectory: "", directory: "" } as Record<string, string>;
 
 export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => void }) {
-  const { api, categories, notify } = ctx;
+  const { api, categories, notify, reloadCategories } = ctx;
   const [files, setFiles] = useState<File[]>([]);
+  const [aiSummary, setAiSummary] = useState<{ readyModels: number; uniqueModels: number; generatedImages: number; totalPages: number } | null>(null);
   const [categoryId, setCategoryId] = useState("");
   const [gender, setGender] = useState<Gender>("na");
   const [active, setActive] = useState(false);
@@ -45,6 +47,45 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
     addFiles(event.dataTransfer.files);
   }
 
+  useEffect(() => {
+    let alive = true;
+    void fetchGeneratedCatalogSummary().then((res) => {
+      if (alive && res && res.generatedImages > 0) {
+        setAiSummary({
+          readyModels: res.readyModels,
+          uniqueModels: res.uniqueModels,
+          generatedImages: res.generatedImages,
+          totalPages: res.totalPages,
+        });
+      }
+    });
+    return () => { alive = false; };
+  }, []);
+
+  async function startAiImport() {
+    if (running) return;
+    abort.current = new AbortController();
+    setRunning(true);
+    try {
+      const result = await importGeneratedCatalog({
+        api,
+        compress: makeSlotFiles,
+        skipExisting,
+        onProgress: setProgress,
+        signal: abort.current.signal,
+      });
+      reloadCategories();
+      if (result.phase === "done") {
+        notify(
+          `Catálogo IA importado: ${result.done} imágenes subidas, ${result.createdProducts} productos nuevos${result.failed.length ? `, ${result.failed.length} con error` : ""}`,
+          result.failed.length ? "error" : "ok",
+        );
+      }
+    } finally {
+      setRunning(false);
+    }
+  }
+
   async function start(list: File[]) {
     if (running || list.length === 0) return;
     abort.current = new AbortController();
@@ -66,6 +107,23 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
   return (
     <section aria-labelledby="bulk-title">
       <div className={styles.pageHead}><h1 id="bulk-title">Carga masiva</h1></div>
+      {aiSummary && (
+        <div className={styles.card}>
+          <h2>Catálogo PDF recreado con IA</h2>
+          <p className={styles.hint}>
+            Disponibles en <code>/catalogo/</code>: <strong>{aiSummary.generatedImages}</strong> de {aiSummary.totalPages} imágenes sin fondo ({aiSummary.readyModels} de {aiSummary.uniqueModels} modelos con marca, precio, tallas y categoría).
+          </p>
+          <div className={styles.formActions}>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={running} onClick={() => void startAiImport()}>
+              {running ? "Importando…" : `Importar ${aiSummary.readyModels} productos listos al panel`}
+            </button>
+            <a href="/?catalogo=ia#coleccion" target="_blank" rel="noreferrer" className={styles.btn}>
+              Ver vista previa en tienda
+            </a>
+            {running && <button type="button" className={`${styles.btn} ${styles.btnDanger}`} onClick={() => abort.current?.abort()}>Cancelar</button>}
+          </div>
+        </div>
+      )}
       <div className={styles.card}>
         <h2>1. Elige las fotos</h2>
         <p className={styles.hint}>Nombra cada archivo así: <strong>CODIGO_color_lado.jpg</strong>. El lado puede ser <em>frente</em>, <em>espalda</em> o <em>ficha</em>. Si el producto tiene un solo color, omite el color: <strong>QB-0123_frente.jpg</strong>.</p>
