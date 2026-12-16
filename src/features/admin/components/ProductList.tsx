@@ -39,7 +39,7 @@ export function ProductList({ ctx, onEdit }: { ctx: AdminContext; onEdit: (id: s
         <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={() => onEdit(null)}>+ Nuevo producto</button>
       </div>
       <div className={styles.toolbar}>
-        <input className={styles.input} type="search" placeholder="Buscar por nombre o código" aria-label="Buscar" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+        <input className={styles.input} type="search" placeholder="Buscar por prenda, tipo, marca o código" aria-label="Buscar" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         <select className={styles.input} aria-label="Categoría" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
           <option value="">Todas las categorías</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

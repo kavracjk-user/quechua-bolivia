@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createAdminApi } from "../api";
 import type { Category } from "../types";
@@ -75,6 +76,7 @@ export function AdminApp() {
           <button type="button" className={styles.navBtn} aria-current={view.name === "settings" ? "page" : undefined} onClick={() => setView({ name: "settings" })}>Ajustes</button>
         </nav>
         <div className={styles.headerActions}>
+          <Link href="/" prefetch={false} className={`${styles.btn} ${styles.btnGhost}`}>← Ver tienda</Link>
           <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={publish} disabled={publishing}>{publishing ? "Publicando…" : "Publicar cambios"}</button>
           <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={logout}>Salir</button>
         </div>

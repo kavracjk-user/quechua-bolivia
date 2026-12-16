@@ -3,13 +3,12 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { runBulk, type BulkProgress } from "../lib/bulk";
 import { groupUploads } from "../lib/filenames";
-import { makeSlotFiles } from "../lib/imageCompress";
+import { isImageFile, makeSlotFiles } from "../lib/imageCompress";
 import { fetchGeneratedCatalogSummary, importGeneratedCatalog } from "../lib/importGeneratedCatalog";
 import { GENDER_LABELS, type Gender } from "../types";
 import type { AdminContext } from "./context";
 import styles from "./Admin.module.css";
 
-const IMAGE = /\.(jpe?g|png|webp)$/i;
 const FOLDER_ATTRS = { webkitdirectory: "", directory: "" } as Record<string, string>;
 
 export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => void }) {
@@ -36,10 +35,10 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
 
   function addFiles(list: FileList | File[] | null) {
     if (!list || running) return;
-    const images = [...list].filter((f) => IMAGE.test(f.name));
+    const images = [...list].filter((f) => isImageFile(f));
     setFiles(images);
     setProgress(null);
-    if (images.length === 0) notify("No se encontraron imágenes JPG, PNG o WebP", "error");
+    if (images.length === 0) notify("No se encontraron imágenes válidas (JPG, PNG, WebP, AVIF, etc.)", "error");
   }
   function drop(event: DragEvent) {
     event.preventDefault();
@@ -135,7 +134,7 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
             <button type="button" className={styles.btn} disabled={running} onClick={() => folderInput.current?.click()}>Elegir carpeta</button>
           </div>
         </div>
-        <input ref={filesInput} type="file" multiple accept="image/jpeg,image/png,image/webp" className={styles.hidden} aria-label="Elegir fotos" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <input ref={filesInput} type="file" multiple accept="image/*" className={styles.hidden} aria-label="Elegir fotos" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         <input ref={folderInput} type="file" multiple className={styles.hidden} aria-label="Elegir carpeta" {...FOLDER_ATTRS} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
       </div>
 

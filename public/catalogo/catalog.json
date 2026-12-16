@@ -2,9 +2,9 @@
   "sourcePdf": "CATÁLOGO HOMBRES ACTUALIZADO A NOVIEMBRE (1).pdf",
   "totalPages": 226,
   "uniqueModels": 192,
-  "generatedImages": 26,
-  "readyModels": 24,
-  "pendingImages": 200,
+  "generatedImages": 27,
+  "readyModels": 25,
+  "pendingImages": 199,
   "categories": [
     {
       "id": "chaquetas",
@@ -25,7 +25,7 @@
       "name": "Polares y Sudaderas",
       "totalItems": 25,
       "uniqueModels": 16,
-      "generatedImages": 2
+      "generatedImages": 3
     },
     {
       "id": "camisas-polos",
@@ -563,9 +563,9 @@
           "sizes": [
             "XL"
           ],
-          "imageFront": null,
+          "imageFront": "/catalogo/polares-sudaderas/qch-016-sudadera-capucha-trekking-quechua-azul-marino-p021.webp",
           "plannedPath": "/catalogo/polares-sudaderas/qch-016-sudadera-capucha-trekking-quechua-azul-marino-p021.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         },
         {
           "page": 90,
@@ -6980,9 +6980,9 @@
       "specs": "Protege del frío de 10 °C a 13 °C. Cintura y mangas ajustadas, capucha con cordones, 2 bolsillos para manos con interior suave. Tejido principal: 59% poliéster, 41% algodón con interior raspado suave. Abertura completa.",
       "description": "Sudadera con capucha para trekking marca Quechua. Protege del frío de 10 °C a 13 °C con interior raspado suave (41% algodón) y tejido principal de poliéster (59%) para un secado rápido. Incluye abertura frontal completa con cremallera, cintura y mangas ajustadas, capucha con cordones y dos bolsillos seguros para las manos con interior suave.",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/polares-sudaderas/qch-016-sudadera-capucha-trekking-quechua-azul-marino-p021.webp",
       "plannedPath": "/catalogo/polares-sudaderas/qch-016-sudadera-capucha-trekking-quechua-azul-marino-p021.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 22,

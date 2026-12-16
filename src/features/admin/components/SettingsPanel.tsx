@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { convertQrToWebp } from "../lib/imageCompress";
 import type { Settings } from "../types";
 import { errorMessage, type AdminContext } from "./context";
 import styles from "./Admin.module.css";
@@ -43,9 +44,10 @@ export function SettingsPanel({ ctx }: { ctx: AdminContext }) {
   async function uploadQr(file: File | undefined) {
     if (!file) return;
     try {
-      await api.putYapeQr(file);
+      const normalized = await convertQrToWebp(file);
+      await api.putYapeQr(normalized);
       apply(await api.getSettings());
-      notify("QR de Yape actualizado");
+      notify("QR de Yape actualizado y convertido automáticamente a formato web");
     } catch (e) { notify(errorMessage(e), "error"); } finally { if (qrInput.current) qrInput.current.value = ""; }
   }
 
@@ -69,14 +71,14 @@ export function SettingsPanel({ ctx }: { ctx: AdminContext }) {
 
       <div className={styles.card}>
         <h2>QR de Yape</h2>
-        <p className={styles.hint}>Es la imagen que verán los clientes al pagar. Sube el QR que entrega Yape (PNG o WebP, máximo 1 MB).</p>
+        <p className={styles.hint}>Es la imagen que verán los clientes al pagar. Puedes subir JPG, PNG, WebP, AVIF u otros formatos: el sistema la convierte automáticamente.</p>
         <div className={styles.qrBox}>
           {qr ? (
             // eslint-disable-next-line @next/next/no-img-element -- vista previa del QR subido
             <img src={qr} alt="QR de Yape actual" />
           ) : <span className={styles.hint}>Todavía no hay un QR cargado.</span>}
         </div>
-        <input ref={qrInput} type="file" accept="image/png,image/webp" className={styles.hidden} aria-label="Elegir imagen del QR" onChange={(e) => void uploadQr(e.target.files?.[0])} />
+        <input ref={qrInput} type="file" accept="image/*" className={styles.hidden} aria-label="Elegir imagen del QR" onChange={(e) => void uploadQr(e.target.files?.[0])} />
         <button type="button" className={styles.btn} onClick={() => qrInput.current?.click()}>{qr ? "Cambiar QR" : "Subir QR"}</button>
       </div>
     </section>

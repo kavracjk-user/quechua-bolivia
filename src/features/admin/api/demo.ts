@@ -1,4 +1,5 @@
 import { categories as siteCategories } from "@/data/categories";
+import { matchesCatalogSearch } from "@/features/catalog/lib/search";
 import { ApiError, type AdminApi, type AdminColor, type AdminProduct, type Category, type Gender, type ListItem, type Settings, type Size, type Slot } from "../types";
 
 // MODO DEMOSTRACIÓN: guarda todo en este navegador (localStorage + IndexedDB). No hay servidor ni seguridad real.
@@ -117,9 +118,17 @@ export function createDemoApi(): AdminApi {
       await ready;
       const page = Math.max(1, query.page ?? 1);
       const pageSize = Math.min(100, query.pageSize ?? 25);
-      const q = (query.q ?? "").trim().toLowerCase();
+      const q = (query.q ?? "").trim();
+      const catNames = new Map(state.categories.map((c) => [c.id, c.name]));
       const all = Object.values(state.products)
-        .filter((p) => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
+        .filter((p) => !q || matchesCatalogSearch({
+          id: p.id,
+          name: p.name,
+          categoryLabel: (p.category && catNames.get(p.category)) || "",
+          description: p.description,
+          colorNames: p.colors.map((c) => c.name),
+          sizes: p.colors.flatMap((c) => c.sizes),
+        }, q))
         .filter((p) => !query.category || p.category === query.category)
         .filter((p) => (query.status === "active" ? p.active : query.status === "draft" ? !p.active : true))
         .sort((a, b) => b.updatedAt - a.updatedAt);

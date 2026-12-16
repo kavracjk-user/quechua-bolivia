@@ -105,8 +105,10 @@
 }
 
 .extraFilters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 0 0 20px; }
-.searchBox input, .colorSelect select { min-height: 38px; border: 1px solid #d9dbd1; border-radius: 3px; background: white; padding: 0 12px; font-size: 12px; color: #354438; }
-.searchBox input { width: min(100%, 260px); }
+.searchBox { flex: 1 1 260px; max-width: 420px; }
+.searchBox input, .colorSelect select { min-height: 42px; border: 1px solid #b5bdab; border-radius: 3px; background: white; padding: 0 12px; font-size: 13px; color: #253126; }
+.searchBox input { width: 100%; }
+.searchBox input::placeholder { color: #566053; opacity: 1; }
 .oldPrice { color: #8a9080; font-weight: 400; margin-right: 4px; }
 .swatches { display: flex; gap: 5px; list-style: none; padding: 0; margin: 6px 0 0; }
 .swatches li { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #0003; }

@@ -121,9 +121,12 @@ async function listProducts(env: Env, url: URL) {
   const where: string[] = [];
   const args: unknown[] = [];
   if (q) {
-    const like = `%${q.replace(/[!%_]/g, "!$&")}%`;
-    where.push("(name LIKE ? ESCAPE '!' OR id LIKE ? ESCAPE '!')");
-    args.push(like, like);
+    const words = q.split(/\s+/).filter(Boolean).slice(0, 6);
+    for (const word of words) {
+      const like = `%${word.replace(/[!%_]/g, "!$&")}%`;
+      where.push("(name LIKE ? ESCAPE '!' OR id LIKE ? ESCAPE '!' OR description LIKE ? ESCAPE '!' OR EXISTS (SELECT 1 FROM categories c WHERE c.id = category_id AND c.name LIKE ? ESCAPE '!'))");
+      args.push(like, like, like, like);
+    }
   }
   if (category) { where.push("category_id = ?"); args.push(category); }
   if (status === "active") where.push("active = 1");

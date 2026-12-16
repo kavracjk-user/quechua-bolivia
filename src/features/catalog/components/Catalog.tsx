@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Backpack, Footprints, Mountain, Shirt, Tag, Tent, Wind } from "lucide-react";
 import { categories, getCategoryName } from "@/data/categories";
+import { matchesCatalogSearch, productToSearchable } from "@/features/catalog/lib/search";
 import type { Product } from "@/features/catalog/types/product";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { useStore } from "@/features/catalog/store/StoreProvider";
@@ -21,7 +22,6 @@ const categoryIcons = { jacket: Shirt, wind: Wind, pants: PantsIcon, footprints:
 const PAGE_SIZE = 24;
 
 const GENDER_FILTERS = [["mujer", "Mujer"], ["varon", "Varón"], ["unisex", "Unisex"]] as const;
-const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 export function Catalog({ products: sampleProducts }: { products: Product[] }) {
   const store = useStore();
@@ -51,12 +51,11 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
     return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name]) => name);
   }, [activeProducts]);
   const visibleProducts = useMemo(() => {
-    const text = normalize(query);
     return activeProducts.filter((product) => (
       (category === "todos" || product.categoryId === category)
       && (gender === "todos" || product.gender === gender || product.gender === "unisex")
       && (colorFilter === "todos" || product.colorVariants?.some((variant) => variant.name === colorFilter))
-      && (!text || normalize(`${product.name} ${product.id}`).includes(text))
+      && matchesCatalogSearch(productToSearchable(product, getCategoryName(product.categoryId)), query)
     ));
   }, [activeProducts, category, gender, colorFilter, query]);
   const renderedProducts = visibleProducts.slice(0, visibleLimit);
@@ -145,8 +144,16 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
           </div>
           <span className={styles.productCount} role="status">{visibleProducts.length} {visibleProducts.length === 1 ? "producto" : "productos"}</span>
         </div>
-        {store.products && <div className={styles.extraFilters}>
-          <label className={styles.searchBox}><span className="sr-only">Buscar por nombre o código</span><input type="search" placeholder="Buscar por nombre o código" value={query} onChange={(event) => changeFilter(setQuery, event.target.value)} /></label>
+        <div className={styles.extraFilters}>
+          <label className={styles.searchBox}>
+            <span className="sr-only">Buscar por tipo de prenda, nombre, marca o código</span>
+            <input
+              type="search"
+              placeholder="Buscar prenda, tipo, marca o código (ej. casaca, calzado, Quechua)…"
+              value={query}
+              onChange={(event) => changeFilter(setQuery, event.target.value)}
+            />
+          </label>
           {genders.length > 0 && <div className={styles.filters} role="group" aria-label="Filtrar por género">
             <button type="button" aria-pressed={gender === "todos"} onClick={() => changeFilter(setGender, "todos")}>Todos</button>
             {genders.map(([id, label]) => <button type="button" key={id} aria-pressed={gender === id} onClick={() => changeFilter(setGender, id)}>{label}</button>)}
@@ -157,7 +164,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
               {colorOptions.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>}
-        </div>}
+        </div>
         {visibleProducts.length > 0 ? <>
           <div className={styles.grid}>
             {renderedProducts.map((product, idx) => <article key={product.id} className={styles.productCard}>
@@ -182,7 +189,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
             </div>
           )}
         </> : <div className={styles.empty}>
-          <Tent size={42} strokeWidth={1} /><p className="eyebrow">LA AVENTURA CONTINÚA</p><h3>Estamos preparando nuevos caminos.</h3><p>{category === "todos" && !query ? "Aún no hay productos en la colección." : "No encontramos productos con esos filtros."} Consulta con nosotros por el equipo que buscas.</p><div><WhatsAppButton>{category === "todos" ? "Consultar por WhatsApp" : `Consultar por ${getCategoryName(category).toLowerCase()}`}</WhatsAppButton><button className={styles.resetFilter} onClick={() => selectCategory("todos")}>Ver todos los productos <ArrowRight size={14} /></button></div>
+          <Tent size={42} strokeWidth={1} /><p className="eyebrow">LA AVENTURA CONTINÚA</p><h3>Estamos preparando nuevos caminos.</h3><p>{category === "todos" && !query ? "Aún no hay productos en la colección." : "No encontramos productos con esos filtros."} Consulta con nosotros por el equipo que buscas.</p><div><WhatsAppButton>{category === "todos" ? "Consultar por WhatsApp" : `Consultar por ${getCategoryName(category).toLowerCase()}`}</WhatsAppButton><button className={styles.resetFilter} onClick={() => { setQuery(""); setGender("todos"); setColorFilter("todos"); selectCategory("todos"); }}>Ver todos los productos <ArrowRight size={14} /></button></div>
         </div>}
         <div className={styles.catalogFoot}><Mountain size={16} strokeWidth={1.4} /><p>¿Encontraste tu próximo compañero de aventura? <span>Consulta los detalles con nosotros.</span></p><span>EXPLORA. EQUÍPATE. SAL.</span></div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { AdminApi } from "../types";
 import { DEMO_PASSWORD } from "../api/demo";
@@ -36,6 +37,7 @@ export function LoginForm({ api, onSuccess }: { api: AdminApi; onSuccess: () => 
       {api.mode === "demo" && <p className={styles.hint}>Modo demostración. Contraseña de prueba: <strong>{DEMO_PASSWORD}</strong></p>}
       {error && <p role="alert" className={styles.errorText}>{error}</p>}
       <button className={`${styles.btn} ${styles.btnPrimary}`} type="submit" disabled={busy || !password}>{busy ? "Entrando…" : "Entrar"}</button>
+      <Link href="/" prefetch={false} className={`${styles.btn} ${styles.btnGhost}`}>← Volver a la página principal</Link>
     </form>
   );
 }
