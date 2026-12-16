@@ -2,23 +2,23 @@
   "sourcePdf": "CATÁLOGO HOMBRES ACTUALIZADO A NOVIEMBRE (1).pdf",
   "totalPages": 226,
   "uniqueModels": 192,
-  "generatedImages": 19,
-  "readyModels": 17,
-  "pendingImages": 207,
+  "generatedImages": 26,
+  "readyModels": 24,
+  "pendingImages": 200,
   "categories": [
     {
       "id": "chaquetas",
       "name": "Chaquetas",
       "totalItems": 19,
       "uniqueModels": 19,
-      "generatedImages": 3
+      "generatedImages": 4
     },
     {
       "id": "cortavientos",
       "name": "Cortavientos",
       "totalItems": 20,
       "uniqueModels": 18,
-      "generatedImages": 2
+      "generatedImages": 3
     },
     {
       "id": "polares-sudaderas",
@@ -32,7 +32,7 @@
       "name": "Camisas y Polos",
       "totalItems": 18,
       "uniqueModels": 16,
-      "generatedImages": 0
+      "generatedImages": 2
     },
     {
       "id": "pantalones",
@@ -53,7 +53,7 @@
       "name": "Mochilas",
       "totalItems": 34,
       "uniqueModels": 27,
-      "generatedImages": 1
+      "generatedImages": 2
     },
     {
       "id": "camping",
@@ -67,7 +67,7 @@
       "name": "Natación y Fitness",
       "totalItems": 14,
       "uniqueModels": 12,
-      "generatedImages": 9
+      "generatedImages": 11
     },
     {
       "id": "accesorios",
@@ -268,9 +268,9 @@
           "sizes": [
             "Única"
           ],
-          "imageFront": null,
+          "imageFront": "/catalogo/natacion-fitness/qch-006-mascara-snorkel-superficie-adulto-decathlon-blanco-turquesa-p011.webp",
           "plannedPath": "/catalogo/natacion-fitness/qch-006-mascara-snorkel-superficie-adulto-decathlon-blanco-turquesa-p011.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -324,9 +324,9 @@
           "colorName": "Negro y rojo",
           "colorHex": "#1C1E21",
           "sizes": [],
-          "imageFront": null,
+          "imageFront": "/catalogo/natacion-fitness/qch-008-palas-finger-paddle-natacion-nabaiji-negro-y-rojo-p013.webp",
           "plannedPath": "/catalogo/natacion-fitness/qch-008-palas-finger-paddle-natacion-nabaiji-negro-y-rojo-p013.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -350,9 +350,9 @@
           "colorName": "Azul",
           "colorHex": "#006BA6",
           "sizes": [],
-          "imageFront": null,
+          "imageFront": "/catalogo/mochilas/qch-009-mochila-bolso-deportiva-32l-the-north-face-azul-p014.webp",
           "plannedPath": "/catalogo/mochilas/qch-009-mochila-bolso-deportiva-32l-the-north-face-azul-p014.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -380,9 +380,9 @@
           "sizes": [
             "S"
           ],
-          "imageFront": null,
+          "imageFront": "/catalogo/camisas-polos/qch-010-camisa-trekking-forclaz-quechua-azul-marino-p015.webp",
           "plannedPath": "/catalogo/camisas-polos/qch-010-camisa-trekking-forclaz-quechua-azul-marino-p015.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -530,9 +530,9 @@
           "sizes": [
             "3XL"
           ],
-          "imageFront": null,
+          "imageFront": "/catalogo/camisas-polos/qch-015-camisa-polo-sport-golf-inesis-verde-oscuro-p020.webp",
           "plannedPath": "/catalogo/camisas-polos/qch-015-camisa-polo-sport-golf-inesis-verde-oscuro-p020.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -770,9 +770,9 @@
           "sizes": [
             "L/G"
           ],
-          "imageFront": null,
+          "imageFront": "/catalogo/chaquetas/qch-022-chaqueta-deportiva-aterciopelada-fila-rojo-intenso-p027.webp",
           "plannedPath": "/catalogo/chaquetas/qch-022-chaqueta-deportiva-aterciopelada-fila-rojo-intenso-p027.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -800,9 +800,9 @@
           "sizes": [
             "S/M"
           ],
-          "imageFront": null,
+          "imageFront": "/catalogo/cortavientos/qch-023-chaqueta-impermeable-viajes-forro-fila-beige-caqui-p028.webp",
           "plannedPath": "/catalogo/cortavientos/qch-023-chaqueta-impermeable-viajes-forro-fila-beige-caqui-p028.webp",
-          "imageStatus": "pending"
+          "imageStatus": "generated"
         }
       ]
     },
@@ -6754,9 +6754,9 @@
       "specs": "Dimensiones: altura 29 cm, anchura 18 cm, grosor 12 cm. Campo de visión panorámico de 180°. Sistema antiempañamiento de circulación de aire. Snorkel superior seco (dry-top). Correa de tela elástica ajustable. Talla única.",
       "description": "Máscara de snorkel de superficie para adulto Decathlon de cara completa que permite respirar naturalmente por nariz y boca. Cuenta con campo de visión panorámico de 180°, sistema exclusivo de circulación de aire antiempañamiento, snorkel de liberación superior seca que limita la entrada de agua y correa elástica ajustable que no tira del cabello. Talla única.",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/natacion-fitness/qch-006-mascara-snorkel-superficie-adulto-decathlon-blanco-turquesa-p011.webp",
       "plannedPath": "/catalogo/natacion-fitness/qch-006-mascara-snorkel-superficie-adulto-decathlon-blanco-turquesa-p011.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 12,
@@ -6798,9 +6798,9 @@
       "specs": "Sistema de quilla patentado QUICK'IN de colocación rápida con apoyo en dos dedos; Superficie reducida con baja propulsión concentrada en los dedos; Pack de 2 palas de natación; Edad recomendada: a partir de 11 años para niños de corpulencia estándar; Composición: cuchilla 72.0% polipropileno, 28.0% estireno etileno butadieno estireno; sistema de apertura/cierre 100.0% silicona",
       "description": "Pack de 2 palas finger paddle para natación marca Nabaiji Decathlon con sistema de quilla patentado Quick'in y apoyo en dos dedos. Diseñadas para ofrecer buena sujeción y una baja propulsión concentrada en los dedos (recomendadas a partir de 11 años).",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/natacion-fitness/qch-008-palas-finger-paddle-natacion-nabaiji-negro-y-rojo-p013.webp",
       "plannedPath": "/catalogo/natacion-fitness/qch-008-palas-finger-paddle-natacion-nabaiji-negro-y-rojo-p013.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 14,
@@ -6819,9 +6819,9 @@
       "specs": "Tamaño: 43 x 28 x 18 cm; Capacidad: 32 litros; Peso: 210 g; Compacto y compresible; Impermeable (engomado); Convertible de bolso a mochila y plegable en su propia bolsita; Material resistente antirrayones; Nota: membrana impermeable presenta algunas grietas por manipulación de aduana que no comprometen su impermeabilidad",
       "description": "Mochila bolso deportiva impermeable The North Face de 32 litros, compacta, compresible y resistente a rayones. Se transforma fácilmente en mochila y se guarda dentro de su propia bolsita.",
       "hasBackViewInPdf": false,
-      "imageFront": null,
+      "imageFront": "/catalogo/mochilas/qch-009-mochila-bolso-deportiva-32l-the-north-face-azul-p014.webp",
       "plannedPath": "/catalogo/mochilas/qch-009-mochila-bolso-deportiva-32l-the-north-face-azul-p014.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 15,
@@ -6842,9 +6842,9 @@
       "specs": "Tela de algodón resistente; 70% algodón biológico; Secado rápido; Bolsillo superior con cremallera; Clima: otoño - primavera; Talla S",
       "description": "Camisa de trekking de manga corta marca Forclaz Quechua en tela de algodón resistente (70% algodón biológico) de secado rápido. Cuenta con bolsillo superior con cremallera en el pecho, ideal para climas de otoño y primavera.",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/camisas-polos/qch-010-camisa-trekking-forclaz-quechua-azul-marino-p015.webp",
       "plannedPath": "/catalogo/camisas-polos/qch-010-camisa-trekking-forclaz-quechua-azul-marino-p015.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 16,
@@ -6957,9 +6957,9 @@
       "specs": "Tela piqué de poliéster elástica, secado rápido y transpirable. Peso: 210 g en talla L.",
       "description": "Camisa polo sport de golf para hombre marca Inesis - Decathlon. Confeccionada en tela piqué de poliéster elástica, transpirable y de secado rápido para mayor comodidad. Peso de 210 g en talla L.",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/camisas-polos/qch-015-camisa-polo-sport-golf-inesis-verde-oscuro-p020.webp",
       "plannedPath": "/catalogo/camisas-polos/qch-015-camisa-polo-sport-golf-inesis-verde-oscuro-p020.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 21,
@@ -7118,9 +7118,9 @@
       "specs": "Fila Vintage 80s Casual Classics. Material aterciopelado (65% poliéster, 35% algodón). Cuello semi alto, puños y cintura elastizados, cierre frontal completo con cremallera, parche F de Fila en pecho y bolsillos laterales deslizantes. Importado de Italia.",
       "description": "Chaqueta deportiva aterciopelada marca Fila (Original Italia), línea Fila Vintage 80s Casual Classics en color rojo intenso purpurado. Elaborada en suave material aterciopelado (65% poliéster y 35% algodón), con cuello semi alto, puños y cintura elastizados, cierre frontal completo con cremallera, parche con el logotipo de caja F de Fila en el pecho y bolsillos laterales deslizantes.",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/chaquetas/qch-022-chaqueta-deportiva-aterciopelada-fila-rojo-intenso-p027.webp",
       "plannedPath": "/catalogo/chaquetas/qch-022-chaqueta-deportiva-aterciopelada-fila-rojo-intenso-p027.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 28,
@@ -7141,9 +7141,9 @@
       "specs": "Temporada: Primavera - Verano | Material: 100% algodón encerado suave impermeable resistente al agua | Cuello: detalle de rayas debajo del cuello | Cierre: solapa con cremallera y botón | Bolsillos: laterales con forro | Forro interno | Parche logotipo F-Box en brazo izquierdo | Importación: Italia (producto original) | Descuento: 50%",
       "description": "Chaqueta impermeable de viajes marca Fila (original italiano) para primavera-verano, confeccionada en algodón encerado suave resistente al agua con forro interno. Incluye cuello camisero con detalle de rayas debajo del cuello, solapa frontal con cremallera y cierre de botón, bolsillos laterales con forro y logotipo de parche F-Box en el brazo izquierdo.",
       "hasBackViewInPdf": true,
-      "imageFront": null,
+      "imageFront": "/catalogo/cortavientos/qch-023-chaqueta-impermeable-viajes-forro-fila-beige-caqui-p028.webp",
       "plannedPath": "/catalogo/cortavientos/qch-023-chaqueta-impermeable-viajes-forro-fila-beige-caqui-p028.webp",
-      "imageStatus": "pending"
+      "imageStatus": "generated"
     },
     {
       "page": 29,
