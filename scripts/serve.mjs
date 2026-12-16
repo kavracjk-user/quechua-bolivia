@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 
 const root = resolve("out");
 const compress = promisify(gzip);
-const types = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".xml": "application/xml" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css", ".json": "application/json; charset=utf-8", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".xml": "application/xml" };
 http.createServer(async (req, res) => {
   try {
     const path = resolve(root, `.${decodeURIComponent(new URL(req.url, "http://localhost").pathname)}`);

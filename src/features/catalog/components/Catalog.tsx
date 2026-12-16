@@ -41,6 +41,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
   const [gender, setGender] = useState("todos");
   const [colorFilter, setColorFilter] = useState("todos");
   const [query, setQuery] = useState("");
+  const [isAiCatalog, setIsAiCatalog] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const activeProducts = useMemo(() => products.filter((product) => product.active), [products]);
@@ -63,6 +64,7 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
   useEffect(() => {
     const updateFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
+      setIsAiCatalog(params.get("catalogo") === "ia");
       const value = params.get("categoria");
       if (value && (storeCategories ? filterCategories : categories).some((item) => item.id === value)) setCategory(value);
       else setCategory("todos");
@@ -164,6 +166,13 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
               {colorOptions.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>}
+          <a
+            href={isAiCatalog ? "/#coleccion" : "/?catalogo=ia#coleccion"}
+            className={`${styles.catalogModeLink} ${isAiCatalog ? styles.catalogModeActive : ""}`}
+          >
+            {isAiCatalog ? "Ver colección base" : "Ver catálogo PDF IA"}
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </div>
         {visibleProducts.length > 0 ? <>
           <div className={styles.grid}>

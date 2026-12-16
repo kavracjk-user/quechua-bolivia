@@ -109,6 +109,10 @@
 .searchBox input, .colorSelect select { min-height: 42px; border: 1px solid #b5bdab; border-radius: 3px; background: white; padding: 0 12px; font-size: 13px; color: #253126; }
 .searchBox input { width: 100%; }
 .searchBox input::placeholder { color: #566053; opacity: 1; }
+.catalogModeLink { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid #354438; border-radius: 3px; background: #354438; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: background var(--duration-fast), color var(--duration-fast); }
+.catalogModeLink:hover { background: #253126; }
+.catalogModeActive { background: #ffffff; color: #253126; }
+.catalogModeActive:hover { background: #e9eadf; }
 .oldPrice { color: #8a9080; font-weight: 400; margin-right: 4px; }
 .swatches { display: flex; gap: 5px; list-style: none; padding: 0; margin: 6px 0 0; }
 .swatches li { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #0003; }

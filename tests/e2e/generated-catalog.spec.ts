@@ -44,6 +44,12 @@ test("Buscador detecta tipos de prenda y sinónimos en tienda, y enlaces rápido
   await section.getByRole("button", { name: "Ver todos los productos" }).click();
   await expect(section.getByRole("article")).toHaveCount(6);
 
+  await section.getByRole("link", { name: /Ver catálogo PDF IA/i }).click();
+  await expect(page).toHaveURL(/\?catalogo=ia#coleccion/);
+  await expect(section.getByRole("status")).toContainText(`${catalog.readyModels} productos`);
+  await section.getByRole("link", { name: /Ver colección base/i }).click();
+  await expect(page).toHaveURL(/#coleccion$/);
+
   if (isMobile) {
     await page.getByRole("button", { name: "Abrir menú" }).click();
     await page.getByRole("link", { name: "Administración", exact: true }).click();
