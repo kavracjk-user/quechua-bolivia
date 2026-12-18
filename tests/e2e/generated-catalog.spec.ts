@@ -44,8 +44,9 @@ test("Buscador detecta tipos de prenda y sinónimos en tienda, y enlaces rápido
   await section.getByRole("button", { name: "Ver todos los productos" }).click();
   await expect(section.getByRole("article")).toHaveCount(6);
 
-  await section.getByRole("link", { name: /Ver catálogo PDF IA/i }).click();
-  await expect(page).toHaveURL(/\?catalogo=ia#coleccion/);
+  // el visitante no ve el botón de la vista previa IA: se abre con la dirección (como hace el panel)
+  await expect(section.getByRole("link", { name: /Ver catálogo PDF IA/i })).toHaveCount(0);
+  await page.goto("/?catalogo=ia#coleccion");
   await expect(section.getByRole("status")).toContainText(`${catalog.readyModels} productos`);
   await section.getByRole("link", { name: /Ver colección base/i }).click();
   await expect(page).toHaveURL(/#coleccion$/);

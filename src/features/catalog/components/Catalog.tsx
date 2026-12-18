@@ -12,6 +12,8 @@ import { useStore } from "@/features/catalog/store/StoreProvider";
 import { WhatsAppButton } from "@/features/contact/components/ContactProvider";
 import styles from "./Catalog.module.css";
 
+// enlace normal (recarga la página): la vista previa IA se decide al leer la dirección
+const BASE_COLLECTION_HREF = "/#coleccion";
 const ProductViewer = dynamic(() => import("./ProductViewer").then((module) => module.ProductViewer));
 
 function PantsIcon({ size = 24, strokeWidth = 1.5 }: { size?: number; strokeWidth?: number }) {
@@ -169,13 +171,13 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
               {colorOptions.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>}
-          <a
-            href={isAiCatalog ? "/#coleccion" : "/?catalogo=ia#coleccion"}
-            className={`${styles.catalogModeLink} ${isAiCatalog ? styles.catalogModeActive : ""}`}
-          >
-            {isAiCatalog ? "Ver colección base" : "Ver catálogo PDF IA"}
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+          {/* la vista previa del catálogo IA solo se abre desde el panel (?catalogo=ia); el visitante no ve el botón */}
+          {isAiCatalog && (
+            <a href={BASE_COLLECTION_HREF} className={`${styles.catalogModeLink} ${styles.catalogModeActive}`}>
+              Ver colección base
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
         </div>
         {visibleProducts.length > 0 ? <>
           <div className={styles.grid}>
