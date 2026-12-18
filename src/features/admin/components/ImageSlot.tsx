@@ -3,7 +3,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { makeSlotFiles, formatBytes } from "../lib/imageCompress";
 import { SLOT_LABELS, type AdminApi, type Slot } from "../types";
-import { errorMessage } from "./context";
+import { errorMessage, type ConfirmOptions } from "./context";
 import styles from "./Admin.module.css";
 
 interface Props {
@@ -13,9 +13,10 @@ interface Props {
   token: string | null;
   onChange: (token: string | null) => void;
   notify: (text: string, kind?: "ok" | "error") => void;
+  confirm: (options: ConfirmOptions) => Promise<boolean>;
 }
 
-export function ImageSlot({ api, colorId, slot, token, onChange, notify }: Props) {
+export function ImageSlot({ api, colorId, slot, token, onChange, notify, confirm }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<"idle" | "compressing" | "uploading">("idle");
   const [info, setInfo] = useState<string | null>(null);
@@ -43,7 +44,9 @@ export function ImageSlot({ api, colorId, slot, token, onChange, notify }: Props
   }
 
   async function remove() {
-    if (busy || !window.confirm(`¿Quitar la imagen "${label}"?`)) return;
+    if (busy) return;
+    const yes = await confirm({ title: "Quitar imagen", message: `Se quitará la imagen "${label}" de este color.`, confirmLabel: "Quitar imagen", danger: true });
+    if (!yes) return;
     try {
       await api.deleteImage(colorId, slot);
       setInfo(null);

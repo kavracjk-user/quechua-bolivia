@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createAdminApi } from "../api";
 import type { Category } from "../types";
-import { errorMessage, type AdminContext } from "./context";
+import { errorMessage, type AdminContext, type ConfirmOptions } from "./context";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { BulkUpload } from "./BulkUpload";
 import { LoginForm } from "./LoginForm";
 import { ProductEditor } from "./ProductEditor";
@@ -22,6 +23,12 @@ export function AdminApp() {
   const [notice, setNotice] = useState<{ text: string; kind: "ok" | "error" } | null>(null);
   const [publishing, setPublishing] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const [dialog, setDialog] = useState<{ options: ConfirmOptions; resolve: (value: boolean) => void } | null>(null);
+
+  const confirm = useCallback((options: ConfirmOptions) => new Promise<boolean>((resolve) => setDialog({ options, resolve })), []);
+  const answer = useCallback((value: boolean) => {
+    setDialog((current) => { current?.resolve(value); return null; });
+  }, []);
 
   const notify = useCallback((text: string, kind: "ok" | "error" = "ok") => {
     setNotice({ text, kind });
@@ -47,7 +54,7 @@ export function AdminApp() {
   }, [api, auth]);
 
   const backToList = useCallback(() => setView({ name: "list" }), []);
-  const ctx: AdminContext = { api, categories, notify, reloadCategories };
+  const ctx: AdminContext = { api, categories, notify, reloadCategories, confirm };
 
   async function publish() {
     setPublishing(true);
@@ -81,6 +88,7 @@ export function AdminApp() {
           <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={logout}>Salir</button>
         </div>
       </header>
+      {dialog && <ConfirmDialog options={dialog.options} onResolve={answer} />}
       {notice && <div role={notice.kind === "error" ? "alert" : "status"} className={`${styles.notice} ${notice.kind === "error" ? styles.noticeError : ""}`}>{notice.text}</div>}
       <main className={styles.main}>
         {view.name === "list" && <ProductList ctx={ctx} onEdit={(id) => setView({ name: "edit", id })} />}

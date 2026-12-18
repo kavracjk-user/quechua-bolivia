@@ -108,3 +108,16 @@ textarea.input { resize: vertical; }
 .groupBar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
 .groupBar .input { flex: 1; min-width: 220px; }
 @media (max-width: 760px) { .rowItem { grid-template-columns: 56px 1fr; } .rowItem > label { grid-column: 1 / -1; } }
+
+/* Ventana de confirmación */
+.confirmBackdrop { position: fixed; inset: 0; z-index: calc(var(--z-overlay) + 10); display: grid; place-items: center; padding: 20px; background: #050a07b8; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: confirmFade .15s ease-out; }
+.confirmBox { width: min(100%, 440px); padding: 26px 24px 22px; border-radius: 14px; background: #1b261f; border: 1px solid #ffffff26; box-shadow: 0 24px 80px #000a; color: var(--color-snow); animation: confirmPop .18s ease-out; }
+.confirmTitle { margin: 0 0 10px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.confirmText { margin: 0 0 22px; font-size: 14px; line-height: 1.55; color: #d3dccb; }
+.confirmActions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.confirmDanger { background: #c0392b; border-color: #e0786d; color: #fff; font-weight: 750; }
+.confirmDanger:hover { background: #d4493a; }
+@keyframes confirmFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirmPop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .confirmBackdrop, .confirmBox { animation: none; } }
+@media (max-width: 480px) { .confirmActions { flex-direction: column-reverse; } .confirmActions .btn { width: 100%; } }

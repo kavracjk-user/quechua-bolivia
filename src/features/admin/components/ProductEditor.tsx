@@ -26,7 +26,7 @@ function parsePrice(value: string): number | null {
 }
 
 function ColorCard({ ctx, color, onPatch, onRemove }: { ctx: AdminContext; color: AdminColor; onPatch: (id: number, patch: Partial<AdminColor>) => void; onRemove: (id: number) => void }) {
-  const { api, notify } = ctx;
+  const { api, notify, confirm } = ctx;
   const [name, setName] = useState(color.name);
   const [hex, setHex] = useState(color.hex ?? DEFAULT_HEX);
   const [sizes, setSizes] = useState(color.sizes.join(", "));
@@ -40,7 +40,8 @@ function ColorCard({ ctx, color, onPatch, onRemove }: { ctx: AdminContext; color
     } catch (e) { notify(errorMessage(e), "error"); }
   }
   async function remove() {
-    if (!window.confirm(`¿Eliminar el color "${color.name}" y sus fotos?`)) return;
+    const yes = await confirm({ title: "Eliminar color", message: `Se eliminará el color "${color.name}" y todas sus fotos. Esta acción no se puede deshacer.`, confirmLabel: "Eliminar color", danger: true });
+    if (!yes) return;
     try { await api.deleteColor(color.id); onRemove(color.id); } catch (e) { notify(errorMessage(e), "error"); }
   }
 
@@ -57,7 +58,7 @@ function ColorCard({ ctx, color, onPatch, onRemove }: { ctx: AdminContext; color
       </div>
       <div className={styles.slots}>
         {SLOTS.map((slot) => (
-          <ImageSlot key={slot} api={api} colorId={color.id} slot={slot} token={color[slot]} notify={notify} onChange={(token) => onPatch(color.id, { [slot]: token })} />
+          <ImageSlot key={slot} api={api} colorId={color.id} slot={slot} token={color[slot]} notify={notify} confirm={confirm} onChange={(token) => onPatch(color.id, { [slot]: token })} />
         ))}
       </div>
     </div>
@@ -65,7 +66,7 @@ function ColorCard({ ctx, color, onPatch, onRemove }: { ctx: AdminContext; color
 }
 
 export function ProductEditor({ ctx, id, onBack }: { ctx: AdminContext; id: string | null; onBack: () => void }) {
-  const { api, categories, notify, reloadCategories } = ctx;
+  const { api, categories, notify, reloadCategories, confirm } = ctx;
   const [product, setProduct] = useState<AdminProduct | null>(null);
   const [loaded, setLoaded] = useState(id === null);
   const [form, setForm] = useState<FormState>(EMPTY);
@@ -103,7 +104,9 @@ export function ProductEditor({ ctx, id, onBack }: { ctx: AdminContext; id: stri
   }
 
   async function removeProduct() {
-    if (!product || !window.confirm(`¿Eliminar "${product.name}" con todas sus fotos? Esta acción no se puede deshacer.`)) return;
+    if (!product) return;
+    const yes = await confirm({ title: "Eliminar producto", message: `Se eliminará "${product.name}" con todos sus colores y fotos. Esta acción no se puede deshacer.`, confirmLabel: "Eliminar producto", danger: true });
+    if (!yes) return;
     try { await api.deleteProduct(product.id); notify("Producto eliminado"); onBack(); } catch (e) { notify(errorMessage(e), "error"); }
   }
 
