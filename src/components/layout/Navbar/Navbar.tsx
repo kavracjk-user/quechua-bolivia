@@ -35,11 +35,9 @@ export function Navbar() {
       <BrandLogo priority onClick={() => setOpen(false)} />
       <nav id="main-navigation" aria-label="Navegación principal" ref={menu} className={`${styles.nav} ${open ? styles.open : ""}`}>
         {navigation.map((link) => <a key={link.href} href={link.href} aria-current={active === link.href ? "location" : undefined} onClick={() => { setOpen(false); setActive(link.href); }}>{link.label}</a>)}
-        <a className={styles.mobileAdmin} href="/admin/" onClick={() => setOpen(false)}>Administración</a>
       </nav>
       <div className={styles.actions}>
         <a className={styles.cta} href="#coleccion">Encuentra tu equipo <ArrowUpRight size={15} /></a>
-        <a className={styles.adminLink} href="/admin/">Admin</a>
       </div>
       <button ref={toggle} className={styles.menuButton} aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} aria-controls="main-navigation" type="button" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
     </div>

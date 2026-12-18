@@ -23,19 +23,37 @@ function assertSameOrigin(request: Request, env: Env, url: URL) {
   if (request.headers.get("x-qb-admin") !== "1") throw new HttpError(403, "Solicitud no permitida");
 }
 
+const clientIp = (request: Request) => request.headers.get("cf-connecting-ip") ?? "local";
+
+/** Anota una acción del panel. Nunca falla la petición si el registro no se puede escribir. */
+async function audit(env: Env, request: Request, action: string, detail = ""): Promise<void> {
+  try {
+    const now = Date.now();
+    await env.DB.prepare("INSERT INTO audit_log (at, ip, action, detail) VALUES (?, ?, ?, ?)").bind(now, clientIp(request), action, detail.slice(0, 200)).run();
+    if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM audit_log WHERE at < ?").bind(now - 90 * 86_400_000).run();
+  } catch {
+    // la tabla puede no existir todavía (migración pendiente)
+  }
+}
+
 async function login(request: Request, env: Env, url: URL): Promise<Response> {
-  const ip = request.headers.get("cf-connecting-ip") ?? "local";
+  const ip = clientIp(request);
   const now = Date.now();
   await env.DB.prepare("DELETE FROM login_attempts WHERE at < ?").bind(now - 86_400_000).run();
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND at > ?").bind(ip, now - 600_000).first<{ n: number }>();
   if ((recent?.n ?? 0) >= 8) throw new HttpError(429, "Demasiados intentos. Espera 10 minutos.");
+  // freno global: un ataque repartido en muchas IP también se detiene
+  const global = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE at > ?").bind(now - 600_000).first<{ n: number }>();
+  if ((global?.n ?? 0) >= 40) throw new HttpError(429, "Demasiados intentos. Espera unos minutos.");
   const body = await readJson(request);
   const password = typeof body.password === "string" ? body.password : "";
   if (!password || !(await verifyPassword(password, env.ADMIN_PASSWORD_HASH))) {
     await env.DB.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(ip, now).run();
+    await audit(env, request, "login_fallido");
     throw new HttpError(401, "Contraseña incorrecta");
   }
   await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ?").bind(ip).run();
+  await audit(env, request, "login_ok");
   const token = await createSession(env.SESSION_SECRET, now);
   return ok({ ok: true }, 200, { "set-cookie": sessionCookie(token, url.protocol === "https:") });
 }
@@ -226,6 +244,13 @@ export async function adminRoutes(request: Request, env: Env, url: URL): Promise
 
   let m: Record<string, string> | null;
   if (method === "GET" && path === "/api/admin/me") return ok();
+  if (method === "GET" && path === "/api/admin/audit") {
+    const rows = await env.DB.prepare("SELECT at, ip, action, detail FROM audit_log ORDER BY id DESC LIMIT 100").all();
+    return ok({ items: rows.results });
+  }
+  if (method !== "GET" && (method === "DELETE" || path === "/api/admin/logout" || path === "/api/admin/publish" || path.startsWith("/api/admin/settings"))) {
+    await audit(env, request, `${method} ${path}`.replace(/\/api\/admin/, ""));
+  }
   if (method === "POST" && path === "/api/admin/logout") return ok({ ok: true }, 200, { "set-cookie": clearCookie(url.protocol === "https:") });
   if (method === "POST" && path === "/api/admin/publish") {
     const catalog = await publishCatalog(env);

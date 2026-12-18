@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { site } from "@/config/site";
 import { ContactProvider } from "@/features/contact/components/ContactProvider";
 import "./globals.css";
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#101712" };
 
 export const metadata: Metadata = {
   title: site.seo.title,

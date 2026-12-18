@@ -9,7 +9,7 @@
 .navigation p > span { color: var(--color-olive); }
 .navigation > span { display: flex; align-items: center; gap: 9px; font-size: 8px; letter-spacing: .18em; color: var(--color-light-green); }
 .sceneWrap { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
-.scene { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(380px, .96fr); align-items: center; width: 100%; max-width: 1320px; margin-inline: auto; gap: clamp(18px, 2.6vw, 42px); padding: 10px 0 14px; }
+.scene { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(380px, .96fr); align-items: center; width: 100%; max-width: var(--max-width); margin-inline: auto; gap: clamp(18px, 2.6vw, 42px); padding: 10px 0 14px; }
 .visual { position: relative; width: 100%; height: clamp(380px, 56vh, 560px); min-width: 0; }
 .cardsContainer { width: 100%; max-width: 540px; justify-self: center; min-width: 0; }
 .contourClip { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 0; }
@@ -99,9 +99,10 @@
 }
 
 @media(min-width: 1600px) {
-  .scene { max-width: 1460px; gap: 52px; }
+  .scene { gap: 52px; }
   .visual { height: 60vh; max-height: 660px; }
 }
+@media(min-width: 2200px) { .visual { height: 64vh; max-height: 860px; } }
 @media(max-width: 1100px) {
   .header > span { display: none; }
   .footerTitle { display: none; }

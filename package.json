@@ -14,6 +14,7 @@
     "api:deploy": "wrangler deploy --config api/wrangler.toml",
     "api:db:init": "wrangler d1 execute quechua-bolivia --remote --file api/schema.sql --config api/wrangler.toml",
     "api:db:migrate": "wrangler d1 execute quechua-bolivia --remote --file api/migrations/0002_laterales.sql --config api/wrangler.toml",
+    "api:db:migrate3": "wrangler d1 execute quechua-bolivia --remote --file api/migrations/0003_auditoria.sql --config api/wrangler.toml",
     "api:hash": "node scripts/hash-password.mjs",
     "test:e2e": "playwright test",
     "assets": "node scripts/prepare-assets.mjs",

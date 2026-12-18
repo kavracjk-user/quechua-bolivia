@@ -234,3 +234,24 @@ test("seguridad: cabeceras en API e imágenes y sin caché en el panel", async (
   assert.equal(admin.status, 401);
   assert.equal(admin.headers.get("cache-control"), "no-store");
 });
+
+test("auditoría: registra inicios de sesión y borrados, y el freno global corta ataques repartidos", async () => {
+  const { env } = await makeEnv();
+  await call(env, "POST", "/api/admin/login", { json: { password: "mala" } });
+  const cookie = await loginCookie(env);
+  const created = await call(env, "POST", "/api/admin/products", { cookie, json: { name: "Gorro de prueba" } });
+  const id = ((await created.json()) as { id: string }).id;
+  assert.equal((await call(env, "DELETE", `/api/admin/products/${id}`, { cookie })).status, 200);
+  const audit = (await (await call(env, "GET", "/api/admin/audit", { cookie })).json()) as { items: { action: string }[] };
+  const actions = audit.items.map((i) => i.action);
+  assert.ok(actions.includes("login_fallido") && actions.includes("login_ok"));
+  assert.ok(actions.some((a) => a.startsWith("DELETE ")));
+  assert.equal((await call(env, "GET", "/api/admin/audit")).status, 401);
+
+  // 40 fallos desde IP distintas bloquean el inicio de sesión para todos
+  const attack = await makeEnv();
+  for (let i = 0; i < 40; i++) {
+    await attack.env.DB.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(`9.9.9.${i}`, Date.now()).run();
+  }
+  assert.equal((await call(attack.env, "POST", "/api/admin/login", { json: { password: PASSWORD } })).status, 429);
+});

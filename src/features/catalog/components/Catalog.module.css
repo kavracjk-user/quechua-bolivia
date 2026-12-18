@@ -4,8 +4,8 @@
 .categoriesHeading h2 { margin-top: 12px; }
 .categoriesHeading h2 span, .catalogHeading h2 span { color: #7c8c55; }
 .categoriesHeading > p:last-child { font-size: 12px; color: #6b6f64; margin-top: 13px; }
-.categories { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.categoryCard { height: 196px; position: relative; overflow: hidden; border: 0; border-radius: 5px; background: #3b443b; color: white; text-align: left; isolation: isolate; }
+.categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.categoryCard { height: clamp(196px, 14vw, 260px); position: relative; overflow: hidden; border: 0; border-radius: 5px; background: #3b443b; color: white; text-align: left; isolation: isolate; }
 .categoryCard:nth-child(2) { background: #525c45; }
 .categoryCard:nth-child(3) { background: #5b5a4d; }
 .categoryCard:nth-child(4) { background: #455053; }
@@ -31,7 +31,7 @@
 .filters button:hover { background: #e0e5d6; color: #354438; }
 .filters button[aria-pressed=true]:hover { background: #354438; color: white; }
 .productCount { white-space: nowrap; font-size: 10px; color: #5f6855; }
-.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
 .productCard { border: 1px solid #dedfd5; border-radius: 5px; overflow: hidden; background: #efeee8; transition: border-color .3s, box-shadow .3s; }
 .productCard:hover { border-color: #a8b394; box-shadow: 0 10px 24px #35443809; }
 .productVisual { display: block; border: 0; padding: 0; width: 100%; aspect-ratio: 1 / 1.25; position: relative; background: #e9eae4; overflow: hidden; }

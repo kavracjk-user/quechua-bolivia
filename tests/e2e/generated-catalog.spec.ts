@@ -30,7 +30,7 @@ test("Vista ?catalogo=ia muestra las prendas recreadas con IA, categorías reale
   await expect(dialog.getByText(/Bs\.?\s*330/)).toBeVisible();
 });
 
-test("Buscador detecta tipos de prenda y sinónimos en tienda, y enlaces rápidos conectan tienda y cuenta maestra", async ({ page, isMobile }) => {
+test("Buscador detecta tipos de prenda y sinónimos en tienda, y enlaces rápidos conectan tienda y cuenta maestra", async ({ page }) => {
   await page.goto("/#coleccion");
   const search = page.getByPlaceholder(/Buscar prenda/i);
   await expect(search).toBeVisible();
@@ -50,12 +50,8 @@ test("Buscador detecta tipos de prenda y sinónimos en tienda, y enlaces rápido
   await section.getByRole("link", { name: /Ver colección base/i }).click();
   await expect(page).toHaveURL(/#coleccion$/);
 
-  if (isMobile) {
-    await page.getByRole("button", { name: "Abrir menú" }).click();
-    await page.getByRole("link", { name: "Administración", exact: true }).click();
-  } else {
-    await page.getByRole("banner").getByRole("link", { name: "Admin", exact: true }).click();
-  }
+  // el panel no se enlaza desde la tienda: se entra escribiendo /admin/
+  await page.goto("/admin/");
   await expect(page).toHaveURL(/\/admin\/?$/);
   await page.getByRole("link", { name: /Volver a la página principal/i }).click();
   await expect(page).toHaveURL(/\/$/);

@@ -68,3 +68,17 @@
   .stage { height: auto; min-height: 650px; }
   .copy h1 { font-size: 64px; }
 }
+
+@media (min-width: 1700px) {
+  .hero { height: min(960px, calc(100svh - 85px)); }
+  .description { font-size: 15px; max-width: 460px; }
+  .copy { max-width: 860px; }
+  .edition, .scrollHint, .credit { font-size: 10px; }
+  .location p { font-size: 22px; }
+}
+@media (min-width: 2200px) {
+  .hero { height: min(1180px, calc(100svh - 85px)); }
+  .copy h1 { font-size: clamp(118px, 6.4vw, 190px); }
+  .description { font-size: 18px; max-width: 560px; }
+  .copy { max-width: 1100px; }
+}

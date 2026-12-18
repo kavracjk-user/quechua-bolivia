@@ -43,3 +43,8 @@
   --z-header: 50;
   --z-overlay: 100;
 }
+
+/* Pantallas grandes (monitores 27", 2K/4K, iMac): el contenido crece en vez de quedar pequeño en el centro */
+@media (min-width: 1700px) { :root { --max-width: 1520px; --text-base: 1rem; } }
+@media (min-width: 2200px) { :root { --max-width: 1800px; --text-base: 1.0625rem; --page-gutter: 96px; } }
+@media (min-width: 3000px) { :root { --max-width: 2200px; --text-base: 1.1875rem; } }
