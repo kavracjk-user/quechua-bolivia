@@ -23,7 +23,12 @@ function freshState(): DemoState {
 function loadState(): DemoState {
   try {
     const raw = localStorage.getItem(STATE_KEY);
-    if (raw) return { ...freshState(), ...(JSON.parse(raw) as DemoState) };
+    if (raw) {
+      const state = { ...freshState(), ...(JSON.parse(raw) as DemoState) };
+      // datos guardados antes de existir los laterales
+      for (const p of Object.values(state.products)) for (const c of p.colors) { c.left ??= null; c.right ??= null; }
+      return state;
+    }
   } catch { /* datos corruptos: se empieza de cero */ }
   return freshState();
 }
@@ -96,7 +101,7 @@ export function createDemoApi(): AdminApi {
     }
   }
   const tokenKeys = (token: string | null, slot: Slot) => (token ? (slot === "spec" ? ["medium", "large"] : ["thumb", "medium", "large"]).map((s) => `${token}-${s}`) : []);
-  const colorKeys = (c: AdminColor) => [...tokenKeys(c.front, "front"), ...tokenKeys(c.back, "back"), ...tokenKeys(c.spec, "spec")];
+  const colorKeys = (c: AdminColor) => [...tokenKeys(c.front, "front"), ...tokenKeys(c.back, "back"), ...tokenKeys(c.left, "left"), ...tokenKeys(c.right, "right"), ...tokenKeys(c.spec, "spec")];
   const nextCode = () => {
     const max = Object.keys(state.products).reduce((m, id) => Math.max(m, /^QB-(\d+)$/.test(id) ? Number(id.slice(3)) : 0), 0);
     return `QB-${String(max + 1).padStart(4, "0")}`;
@@ -191,7 +196,7 @@ export function createDemoApi(): AdminApi {
       if (p.colors.length >= 12) fail(400, "Máximo 12 colores por producto");
       const name = input.name.trim();
       if (!name || name.length > 40) fail(400, "color: debe tener entre 1 y 40 caracteres");
-      const color: AdminColor = { id: state.nextColorId++, name, hex: input.hex || null, sizes: cleanSizes(input.sizes), front: null, back: null, spec: null, blur: null };
+      const color: AdminColor = { id: state.nextColorId++, name, hex: input.hex || null, sizes: cleanSizes(input.sizes), front: null, back: null, left: null, right: null, spec: null, blur: null };
       p.colors.push(color);
       touch(p);
       return structuredClone(color);

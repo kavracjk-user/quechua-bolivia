@@ -49,7 +49,7 @@ export function WhatsAppButton({ product, selection, message: customMessage, chi
   const message = customMessage ? customMessage(productUrl) : buildWhatsAppMessage(product, { ...selection, url: productUrl });
   const phone = useStore().settings.whatsapp ?? site.whatsapp;
   const url = !site.demo ? buildWhatsAppUrl(phone, message) : null;
-  const label = compact ? `Consultar por WhatsApp: ${product?.name ?? site.name}` : undefined;
+  const label = compact ? `${product ? "Comprar" : "Consultar"} por WhatsApp: ${product?.name ?? site.name}` : undefined;
   const content = <><MessageCircle size={compact ? 18 : 17} aria-hidden="true" />{!compact && children}{!compact && <ArrowUpRight size={15} aria-hidden="true" />}</>;
   return url ? <a className={className} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>{content}</a> : <button className={className} type="button" aria-label={label} aria-haspopup="dialog" onClick={() => openDemo(message)}>{content}</button>;
 }

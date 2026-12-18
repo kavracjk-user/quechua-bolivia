@@ -1,20 +1,35 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { runBulk, type BulkProgress } from "../lib/bulk";
-import { groupUploads } from "../lib/filenames";
+import { findDuplicates, planRows, runBulk, SLOT_ORDER, type BulkProgress, type UploadRow } from "../lib/bulk";
 import { isImageFile, makeSlotFiles } from "../lib/imageCompress";
 import { fetchGeneratedCatalogSummary, importGeneratedCatalog } from "../lib/importGeneratedCatalog";
-import { GENDER_LABELS, type Gender } from "../types";
+import { GENDER_LABELS, SLOT_LABELS, type Gender, type Slot } from "../types";
 import type { AdminContext } from "./context";
 import styles from "./Admin.module.css";
 
 const FOLDER_ATTRS = { webkitdirectory: "", directory: "" } as Record<string, string>;
+const PAGE = 30;
+
+function RowThumb({ file }: { file: File }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la URL del archivo se crea y se libera junto con el componente
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+  // eslint-disable-next-line @next/next/no-img-element
+  return url ? <img src={url} alt="" className={styles.rowThumb} /> : <span className={styles.rowThumb} />;
+}
 
 export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => void }) {
   const { api, categories, notify, reloadCategories } = ctx;
-  const [files, setFiles] = useState<File[]>([]);
+  const [rows, setRows] = useState<UploadRow[]>([]);
   const [aiSummary, setAiSummary] = useState<{ readyModels: number; uniqueModels: number; generatedImages: number; totalPages: number } | null>(null);
+  const [onlyReview, setOnlyReview] = useState(true);
+  const [page, setPage] = useState(0);
+  const [groupName, setGroupName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [gender, setGender] = useState<Gender>("na");
   const [active, setActive] = useState(false);
@@ -26,18 +41,18 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
 
-  const plan = useMemo(() => {
-    const { groups, rejected, duplicates } = groupUploads(files.map((f) => f.name));
-    const colors = [...groups.values()].reduce((n, g) => n + g.colors.size, 0);
-    const missingFront = [...groups.values()].flatMap((g) => [...g.colors].filter(([, s]) => s.front === undefined).map(([c]) => `${g.code} · ${c}`));
-    return { products: groups.size, colors, rejected: rejected.length, duplicates: duplicates.length, missingFront };
-  }, [files]);
+  const duplicates = useMemo(() => findDuplicates(rows), [rows]);
+  const autoCount = rows.filter((row) => row.auto).length;
+  const shown = onlyReview && rows.some((row) => !row.auto) ? rows.filter((row) => !row.auto) : rows;
+  const pageRows = shown.slice(page * PAGE, page * PAGE + PAGE);
+  const productCount = new Set(rows.map((row) => row.product.trim().toLowerCase())).size;
 
   function addFiles(list: FileList | File[] | null) {
     if (!list || running) return;
-    const images = [...list].filter((f) => isImageFile(f));
-    setFiles(images);
+    const images = [...list].filter((f) => isImageFile(f)).sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
+    setRows(planRows(images));
     setProgress(null);
+    setPage(0);
     if (images.length === 0) notify("No se encontraron imágenes válidas (JPG, PNG, WebP, AVIF, etc.)", "error");
   }
   function drop(event: DragEvent) {
@@ -45,17 +60,22 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
     setOver(false);
     addFiles(event.dataTransfer.files);
   }
+  function patch(id: number, changes: Partial<UploadRow>) {
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, ...changes, auto: false } : row)));
+  }
+  function assignGroup() {
+    const name = groupName.trim();
+    if (!name) return;
+    const ids = new Set(pageRows.map((row) => row.id));
+    setRows((current) => current.map((row) => (ids.has(row.id) ? { ...row, product: name, auto: false } : row)));
+    setGroupName("");
+  }
 
   useEffect(() => {
     let alive = true;
     void fetchGeneratedCatalogSummary().then((res) => {
       if (alive && res && res.generatedImages > 0) {
-        setAiSummary({
-          readyModels: res.readyModels,
-          uniqueModels: res.uniqueModels,
-          generatedImages: res.generatedImages,
-          totalPages: res.totalPages,
-        });
+        setAiSummary({ readyModels: res.readyModels, uniqueModels: res.uniqueModels, generatedImages: res.generatedImages, totalPages: res.totalPages });
       }
     });
     return () => { alive = false; };
@@ -66,13 +86,7 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
     abort.current = new AbortController();
     setRunning(true);
     try {
-      const result = await importGeneratedCatalog({
-        api,
-        compress: makeSlotFiles,
-        skipExisting,
-        onProgress: setProgress,
-        signal: abort.current.signal,
-      });
+      const result = await importGeneratedCatalog({ api, compress: makeSlotFiles, skipExisting, onProgress: setProgress, signal: abort.current.signal });
       reloadCategories();
       if (result.phase === "done") {
         notify(
@@ -85,13 +99,13 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
     }
   }
 
-  async function start(list: File[]) {
+  async function start(list: UploadRow[]) {
     if (running || list.length === 0) return;
     abort.current = new AbortController();
     setRunning(true);
     try {
       const result = await runBulk({
-        api, files: list, compress: makeSlotFiles, onProgress: setProgress, signal: abort.current.signal,
+        api, rows: list, compress: makeSlotFiles, onProgress: setProgress, signal: abort.current.signal,
         options: { categoryId: categoryId || null, gender, active, skipExisting },
       });
       if (result.phase === "done") notify(`Carga terminada: ${result.done} imágenes subidas${result.failed.length ? `, ${result.failed.length} con error` : ""}`, result.failed.length ? "error" : "ok");
@@ -100,8 +114,9 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
     }
   }
 
-  const failedFiles = progress?.failed.map((f) => f.file).filter((f): f is File => !!f) ?? [];
-  const percent = progress && progress.total > 0 ? Math.round(((progress.done + progress.failed.filter((f) => f.file).length) / progress.total) * 100) : 0;
+  const failedRows = progress?.failed.map((f) => f.row).filter((r): r is UploadRow => !!r) ?? [];
+  const percent = progress && progress.total > 0 ? Math.round(((progress.done + progress.failed.filter((f) => f.row).length) / progress.total) * 100) : 0;
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE));
 
   return (
     <section aria-labelledby="bulk-title">
@@ -125,8 +140,8 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
       )}
       <div className={styles.card}>
         <h2>1. Elige las fotos</h2>
-        <p className={styles.hint}>Nombra cada archivo así: <strong>CODIGO_color_lado.jpg</strong>. El lado puede ser <em>frente</em>, <em>espalda</em> o <em>ficha</em>. Si el producto tiene un solo color, omite el color: <strong>QB-0123_frente.jpg</strong>.</p>
-        <p className={styles.hint}>Ejemplos: QB-0123_azul_frente.jpg · QB-0123_azul_espalda.jpg · QB-0123_azul_ficha.jpg · QB-0200_frente.jpg</p>
+        <p className={styles.hint}>Sube tus fotos con el nombre que tengan. Después indicas a qué producto y a qué lado (delantera, trasera, laterales o ficha) corresponde cada una.</p>
+        <p className={styles.hint}>Atajo opcional: si el nombre es <strong>CODIGO_color_lado.jpg</strong> (por ejemplo <strong>QB-0123_azul_frente.jpg</strong>), se asigna solo. Para el lado vale: frente, espalda, izquierdo, derecho o ficha.</p>
         <div className={`${styles.dropZone} ${over ? styles.slotOver : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
           <p>Arrastra aquí las fotos o una carpeta</p>
           <div className={styles.inline}>
@@ -138,17 +153,53 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
         <input ref={folderInput} type="file" multiple className={styles.hidden} aria-label="Elegir carpeta" {...FOLDER_ATTRS} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
       </div>
 
-      {files.length > 0 && (
+      {rows.length > 0 && (
         <div className={styles.card}>
-          <h2>2. Revisa y comienza</h2>
+          <h2>2. Revisa a dónde va cada foto</h2>
           <ul className={styles.summary}>
-            <li><strong>{files.length}</strong> imágenes</li>
-            <li><strong>{plan.products}</strong> productos</li>
-            <li><strong>{plan.colors}</strong> colores</li>
-            {plan.rejected > 0 && <li className={styles.errorText}><strong>{plan.rejected}</strong> con nombre no válido</li>}
-            {plan.duplicates > 0 && <li className={styles.errorText}><strong>{plan.duplicates}</strong> repetidas</li>}
+            <li><strong>{rows.length}</strong> imágenes</li>
+            <li><strong>{productCount}</strong> productos</li>
+            {autoCount > 0 && <li><strong>{autoCount}</strong> asignadas por su nombre</li>}
+            {duplicates.size > 0 && <li className={styles.errorText}><strong>{duplicates.size}</strong> repetidas (no se subirán)</li>}
           </ul>
-          {plan.missingFront.length > 0 && <p className={styles.hint}>Sin foto delantera: {plan.missingFront.slice(0, 6).join(", ")}{plan.missingFront.length > 6 ? ` y ${plan.missingFront.length - 6} más` : ""}. Se cargarán igual.</p>}
+          <p className={styles.hint}>En «Producto» escribe un código existente (QB-0001) para agregar fotos a ese producto, o un nombre nuevo para crearlo. Las fotos que tengan el mismo nombre van al mismo producto.</p>
+
+          {autoCount > 0 && autoCount < rows.length && (
+            <label className={styles.check}><input type="checkbox" checked={onlyReview} onChange={(e) => { setOnlyReview(e.target.checked); setPage(0); }} /> Mostrar solo las que necesitan revisión</label>
+          )}
+          <div className={styles.groupBar}>
+            <input className={styles.input} value={groupName} placeholder="Producto para todas las fotos de esta página" aria-label="Producto para todas las fotos de esta página" onChange={(e) => setGroupName(e.target.value)} />
+            <button type="button" className={styles.btn} disabled={!groupName.trim() || running} onClick={assignGroup}>Aplicar a las {pageRows.length} fotos</button>
+          </div>
+
+          <ul className={styles.rowList}>
+            {pageRows.map((row) => (
+              <li key={row.id} className={`${styles.rowItem} ${duplicates.has(row.id) ? styles.rowDupe : ""}`}>
+                <RowThumb file={row.file} />
+                <span className={styles.rowName} title={row.file.name}>{row.file.name}{duplicates.has(row.id) && <em> · repetida</em>}</span>
+                <label className={styles.field}><span className={styles.label}>Producto</span>
+                  <input className={styles.input} value={row.product} disabled={running} onChange={(e) => patch(row.id, { product: e.target.value })} />
+                </label>
+                <label className={styles.field}><span className={styles.label}>Color</span>
+                  <input className={styles.input} value={row.color} disabled={running} onChange={(e) => patch(row.id, { color: e.target.value })} />
+                </label>
+                <label className={styles.field}><span className={styles.label}>Lado</span>
+                  <select className={styles.input} value={row.slot} disabled={running} onChange={(e) => patch(row.id, { slot: e.target.value as Slot })}>
+                    {SLOT_ORDER.map((slot) => <option key={slot} value={slot}>{SLOT_LABELS[slot]}</option>)}
+                  </select>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {pages > 1 && (
+            <div className={styles.inline}>
+              <button type="button" className={styles.btn} disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button>
+              <span className={styles.hint}>Página {page + 1} de {pages}</span>
+              <button type="button" className={styles.btn} disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Siguiente</button>
+            </div>
+          )}
+
+          <h2>3. Opciones y subida</h2>
           <div className={styles.grid2}>
             <label className={styles.field}>
               <span className={styles.label}>Categoría de los productos nuevos</span>
@@ -166,9 +217,9 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
             <label className={`${styles.check} ${styles.span2}`}><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} disabled={running} /> Mostrar en la tienda los productos nuevos al terminar (si no, quedan como borrador)</label>
             <label className={`${styles.check} ${styles.span2}`}><input type="checkbox" checked={skipExisting} onChange={(e) => setSkipExisting(e.target.checked)} disabled={running} /> Omitir imágenes que el producto ya tiene (recomendado para retomar una carga)</label>
           </div>
-          <p className={styles.hint}>Los productos nuevos se crean con el nombre «Producto CODIGO». Después puedes ponerles nombre y precio desde la lista de productos.</p>
+          <p className={styles.hint}>Los productos nuevos se crean con el nombre que escribiste (o «Producto CODIGO»). El precio y el resto de datos se completan después desde la lista de productos.</p>
           <div className={styles.formActions}>
-            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={running} onClick={() => void start(files)}>{running ? "Subiendo…" : `Subir ${files.length} imágenes`}</button>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={running} onClick={() => void start(rows)}>{running ? "Subiendo…" : `Subir ${rows.length} imágenes`}</button>
             {running && <button type="button" className={`${styles.btn} ${styles.btnDanger}`} onClick={() => abort.current?.abort()}>Cancelar</button>}
           </div>
         </div>
@@ -194,7 +245,7 @@ export function BulkUpload({ ctx, onDone }: { ctx: AdminContext; onDone: () => v
           )}
           {!running && (
             <div className={styles.formActions}>
-              {failedFiles.length > 0 && <button type="button" className={styles.btn} onClick={() => void start(failedFiles)}>Reintentar las {failedFiles.length} que fallaron</button>}
+              {failedRows.length > 0 && <button type="button" className={styles.btn} onClick={() => void start(failedRows)}>Reintentar las {failedRows.length} que fallaron</button>}
               <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onDone}>Ver productos</button>
             </div>
           )}

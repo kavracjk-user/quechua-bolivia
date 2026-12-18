@@ -3,14 +3,15 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, LazyMotion, m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCw, ScanLine, FileText } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCw, ScanLine } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo/BrandLogo";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { getCategoryName } from "@/data/categories";
 import type { ColorVariant, Product } from "@/features/catalog/types/product";
 import { ProductInfoCards } from "./ProductInfoCards";
 import { useStore } from "@/features/catalog/store/StoreProvider";
-import { ViewerUiContext, useViewerUi } from "./viewerUi";
+import { ViewerUiContext } from "./viewerUi";
+import { StoreStage } from "./StoreStage";
 import styles from "./ProductViewer.module.css";
 
 const loadAnimationFeatures = () => import("@/features/showcase/components/motion-features").then((module) => module.default);
@@ -85,7 +86,6 @@ function ProductScene({
 }: ProductSceneProps) {
   const reduceMotion = Boolean(useReducedMotion());
   const storeMode = useStore().products !== null;
-  const { setFichaOpen } = useViewerUi();
   const tooltipId = useId();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -143,23 +143,10 @@ function ProductScene({
         )}
 
         {storeMode && activeVariant && (
-          <div className={styles.thumbColumn} role="group" aria-label="Imágenes del producto">
-            <button type="button" aria-label="Ver parte delantera" aria-pressed={!isFlipped} onClick={() => { if (isFlipped) onToggleFlip(); }}>
-              <Image src={activeVariant.imageFront} alt="" width={56} height={64} unoptimized />
-            </button>
-            {activeVariant.imageBack && (
-              <button type="button" aria-label="Ver parte trasera" aria-pressed={isFlipped} onClick={() => { if (!isFlipped) onToggleFlip(); }}>
-                <Image src={activeVariant.imageBack} alt="" width={56} height={64} unoptimized />
-              </button>
-            )}
-            {activeVariant.specImage && (
-              <button type="button" aria-label="Ver ficha técnica" aria-haspopup="dialog" onClick={() => setFichaOpen(true)}>
-                <FileText size={22} aria-hidden="true" /><span>Ficha</span>
-              </button>
-            )}
-          </div>
+          <StoreStage key={`${product.id}-${activeVariant.id}`} product={product} variant={activeVariant} canNavigate={canNavigate} onNavigate={onNavigate} />
         )}
 
+        {!(storeMode && activeVariant) && (<>
         <div className={styles.garmentStage}>
           <AnimatePresence initial={false} custom={{ dir: direction, reduce: reduceMotion }}>
             <m.div
@@ -305,6 +292,7 @@ function ProductScene({
               ? "Mostrando parte trasera del producto."
               : "Fotografía en tamaño completo."}
         </span>
+        </>)}
         {product.images.length > 1 && (
           <div className={styles.gallery} aria-label="Fotografías de este producto">
             {product.images.map((item, i) => (

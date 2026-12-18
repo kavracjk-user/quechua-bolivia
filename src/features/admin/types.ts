@@ -1,9 +1,9 @@
-export type Slot = "front" | "back" | "spec";
+export type Slot = "front" | "back" | "left" | "right" | "spec";
 export type Size = "thumb" | "medium" | "large";
 export type Gender = "mujer" | "varon" | "unisex" | "na";
 
 export const GENDER_LABELS: Record<Gender, string> = { mujer: "Mujer", varon: "Varón", unisex: "Unisex", na: "No aplica" };
-export const SLOT_LABELS: Record<Slot, string> = { front: "Parte delantera", back: "Parte trasera", spec: "Ficha técnica" };
+export const SLOT_LABELS: Record<Slot, string> = { front: "Parte delantera", back: "Parte trasera", left: "Lateral izquierdo", right: "Lateral derecho", spec: "Ficha técnica" };
 
 export interface AdminColor {
   id: number;
@@ -12,6 +12,8 @@ export interface AdminColor {
   sizes: string[];
   front: string | null;
   back: string | null;
+  left: string | null;
+  right: string | null;
   spec: string | null;
   blur: string | null;
 }

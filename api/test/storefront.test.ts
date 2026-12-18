@@ -62,3 +62,34 @@ test("si la API no responde la tienda recibe null y usa los productos de ejemplo
   assert.equal(await fetchLiveStore((async () => { throw new Error("sin red"); }) as unknown as typeof fetch), null);
   assert.equal(await fetchLiveDetail("nada", (async () => new Response("{}", { status: 404 })) as unknown as typeof fetch), null);
 });
+
+test("fotos laterales: se guardan, salen en el catálogo y en orden de giro, y se borran con el color", async () => {
+  const { env, images } = await makeEnv();
+  const cookie = await loginCookie(env);
+  const json = async (res: Response) => (await res.json()) as { id: string | number; slug: string };
+  await call(env, "POST", "/api/admin/categories", { cookie, json: { name: "Calzado" } });
+  const product = await json(await call(env, "POST", "/api/admin/products", { cookie, json: { name: "Zapato", categoryId: "calzado", price: 100 } }));
+  const color = await json(await call(env, "POST", `/api/admin/products/${product.id}/colors`, { cookie, json: { name: "Negro" } }));
+  for (const slot of ["front", "back", "left", "right"]) {
+    assert.equal((await call(env, "PUT", `/api/admin/colors/${color.id}/images/${slot}`, { cookie, form: imageForm(["thumb", "medium", "large"]) })).status, 200, slot);
+  }
+  assert.equal(images.keys("img/").length, 12);
+  await call(env, "POST", "/api/admin/publish", { cookie });
+
+  const fetcher = ((input: string) => call(env, "GET", input)) as unknown as typeof fetch;
+  const store = await fetchLiveStore(fetcher);
+  const views = store!.products[0].colorVariants![0].views!;
+  assert.deepEqual(views.map((v) => v.key), ["front", "left", "back", "right"]);
+  assert.match(views[1].src, /^\/img\/\d+-left-[0-9a-f]{8}-medium\.webp$/);
+  assert.match(views[3].thumb, /-right-[0-9a-f]{8}-thumb\.webp$/);
+
+  // quitar un lateral limpia R2 y lo saca de la lista
+  assert.equal((await call(env, "DELETE", `/api/admin/colors/${color.id}/images/left`, { cookie })).status, 200);
+  assert.equal(images.keys("img/").length, 9);
+  await call(env, "POST", "/api/admin/publish", { cookie });
+  const again = await fetchLiveStore(fetcher);
+  assert.deepEqual(again!.products[0].colorVariants![0].views!.map((v) => v.key), ["front", "back", "right"]);
+
+  assert.equal((await call(env, "DELETE", `/api/admin/colors/${color.id}`, { cookie })).status, 200);
+  assert.equal(images.keys("img/").length, 0);
+});

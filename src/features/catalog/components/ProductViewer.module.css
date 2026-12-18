@@ -166,19 +166,37 @@
   .footer { position: static; }
 }
 
-/* Productos del panel: escenario claro para que la foto resalte y la columna de imágenes a la izquierda. */
-.stageLight .garmentStage { background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ecede4 100%); border-radius: 18px; width: calc(100% - 88px); margin-left: 88px; }
-.stageLight .contourClip, .stageLight .floor { display: none; }
-.stageLight .productImage { mix-blend-mode: multiply; filter: none; }
-.stageLight .imageButton { padding: 20px 48px 64px; }
-.stageLight .stageArrow { background: #1a271ecc; }
-.thumbColumn { position: absolute; left: 0; top: 0; bottom: 98px; display: flex; flex-direction: column; justify-content: center; gap: 10px; z-index: 4; }
-.thumbColumn button { width: 72px; height: 82px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 5px; border-radius: 10px; border: 1px solid #b7c48b40; background: #f4f4ee; color: #26331f; font-size: 10px; font-weight: 700; cursor: pointer; }
+/* Productos del panel: escenario gris claro (como las fotos de Decathlon), columna de imágenes a la izquierda y control de giro centrado. */
+.stageLight .contourClip, .stageLight .floor, .stageLight .visualTop { display: none; }
+.storeWrap { position: absolute; inset: 0; display: flex; gap: 12px; z-index: 1; }
+.storeStage { position: relative; flex: 1; min-width: 0; background: #f4f4f4; border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: zoom-in; }
+.storeStageZoomed { cursor: grab; }
+.storeStage:active.storeStageZoomed { cursor: grabbing; }
+.storeImageLayer { position: absolute; inset: 0; transform-origin: center; will-change: transform; }
+.storeImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4% 6% 14%; mix-blend-mode: multiply; animation: storeFade .22s ease-out; pointer-events: none; }
+.storeImageLarge { opacity: 0; animation: none; transition: opacity .2s; }
+.storeImageReady { opacity: 1; }
+@keyframes storeFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .storeImage { animation: none; } }
+.storeHint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; background: #1a271ed9; color: #f4f3ee; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.viewPill { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: #1a271ee6; color: #f4f3ee; z-index: 3; }
+.viewPill button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.viewPill button:hover { background: #ffffff1f; }
+.viewPillLabel { display: inline-flex; align-items: center; gap: 7px; min-width: 150px; justify-content: center; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.zoomControls { position: absolute; right: 12px; bottom: 14px; display: grid; gap: 6px; z-index: 3; }
+.zoomControls button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #1a271ee6; color: #f4f3ee; cursor: pointer; }
+.zoomControls button:disabled { opacity: .35; cursor: default; }
+.thumbColumn { display: flex; flex-direction: column; justify-content: center; gap: 10px; flex: none; }
+.thumbColumn button { width: 72px; height: 82px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 5px; border-radius: 10px; border: 1px solid #b7c48b40; background: #f4f4f4; color: #26331f; font-size: 10px; font-weight: 700; cursor: pointer; }
 .thumbColumn button[aria-pressed=true] { border-color: #b7c48b; box-shadow: 0 0 0 2px #b7c48b; }
 .thumbColumn img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 @media(max-width: 760px) {
-  .stageLight .garmentStage { width: 100%; margin-left: 0; }
-  .thumbColumn { left: 6px; top: 8px; bottom: auto; justify-content: flex-start; gap: 6px; }
-  .thumbColumn button { width: 46px; height: 54px; padding: 3px; font-size: 8px; border-radius: 8px; }
-  .stageLight .imageButton { padding: 18px 40px 84px 58px; }
+  .storeWrap { flex-direction: column; gap: 8px; }
+  .thumbColumn { flex-direction: row; justify-content: center; order: 2; gap: 8px; }
+  .thumbColumn button { width: 52px; height: 58px; padding: 3px; font-size: 9px; border-radius: 8px; }
+  .viewPillLabel { min-width: 118px; font-size: 11px; }
+  .stageLight .stageArrow { top: 40%; }
 }
+.stageLight .stageArrow { background: #1a271ecc; border-color: #ffffff30; }
+.stageLight .stageArrowPrev { left: 90px; }
+@media(max-width: 760px) { .stageLight .stageArrowPrev { left: 8px; } .stageLight .stageArrowNext { right: 8px; } }

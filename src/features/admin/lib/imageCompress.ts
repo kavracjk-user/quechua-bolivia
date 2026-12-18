@@ -4,6 +4,8 @@ import type { Slot, SlotFiles } from "../types";
 export const PLAN = {
   front: { thumb: 400, medium: 900, large: 1600, quality: 0.82 },
   back: { thumb: 400, medium: 900, large: 1600, quality: 0.82 },
+  left: { thumb: 400, medium: 900, large: 1600, quality: 0.82 },
+  right: { thumb: 400, medium: 900, large: 1600, quality: 0.82 },
   spec: { medium: 900, large: 2000, quality: 0.86 },
 } as const;
 /** Mismos topes que valida el servidor. */

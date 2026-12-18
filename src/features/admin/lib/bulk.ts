@@ -1,5 +1,8 @@
 import { ApiError, type AdminApi, type AdminProduct, type Gender, type Slot, type SlotFiles } from "../types";
-import { groupUploads } from "./filenames";
+import { guessFromName, parseImageName } from "./filenames";
+
+/** Una foto y a dónde va. Cualquier nombre de archivo sirve: el producto, color y lado se pueden corregir antes de subir. */
+export interface UploadRow { id: number; file: File; product: string; color: string; slot: Slot; auto: boolean }
 
 export interface BulkOptions {
   categoryId: string | null;
@@ -10,7 +13,7 @@ export interface BulkOptions {
   skipExisting: boolean;
   concurrency?: number;
 }
-export interface BulkFailure { name: string; message: string; file?: File }
+export interface BulkFailure { name: string; message: string; row?: UploadRow }
 export interface BulkProgress {
   phase: "preparing" | "uploading" | "done" | "cancelled";
   total: number;
@@ -21,57 +24,100 @@ export interface BulkProgress {
   failed: BulkFailure[];
   current: string[];
 }
-interface Task { file: File; colorId: number; slot: Slot; label: string }
 
-const SLOT_ORDER: Slot[] = ["front", "back", "spec"];
+export const SLOT_ORDER: Slot[] = ["front", "back", "left", "right", "spec"];
 const message = (e: unknown) => (e instanceof Error ? e.message : "Error inesperado");
+
+export const isProductCode = (text: string) => /^QB-\d{1,8}$/i.test(text.trim());
+const clean = (text: string) => text.trim().replace(/\s+/g, " ");
+/** Dos textos que apuntan al mismo producto tienen la misma clave. */
+export const productKey = (text: string) => (isProductCode(text) ? text.trim().toUpperCase() : clean(text).toLowerCase());
+const colorKey = (text: string) => clean(text).toLowerCase();
+
+/** Si el nombre sigue la convención CODIGO_color_lado se usa tal cual; si no, se deduce del nombre y se deja para revisar. */
+export function planRows(files: File[]): UploadRow[] {
+  return files.map((file, id) => {
+    const parsed = parseImageName(file.name);
+    if (parsed) return { id, file, product: parsed.code, color: parsed.color, slot: parsed.slot, auto: true };
+    const guess = guessFromName(file.name);
+    return { id, file, product: guess.product, color: guess.color, slot: guess.slot, auto: false };
+  });
+}
+
+/** Ids de las filas que repiten producto + color + lado de otra anterior (solo la primera se sube). */
+export function findDuplicates(rows: UploadRow[]): Set<number> {
+  const seen = new Set<string>();
+  const dupes = new Set<number>();
+  for (const row of rows) {
+    const key = `${productKey(row.product)}|${colorKey(row.color)}|${row.slot}`;
+    if (seen.has(key)) dupes.add(row.id); else seen.add(key);
+  }
+  return dupes;
+}
+
+interface Task { row: UploadRow; colorId: number; label: string }
 
 export async function runBulk(args: {
   api: AdminApi;
-  files: File[];
+  rows: UploadRow[];
   options: BulkOptions;
   compress: (file: File, slot: Slot) => Promise<SlotFiles>;
   onProgress?: (progress: BulkProgress) => void;
   signal?: AbortSignal;
 }): Promise<BulkProgress> {
-  const { api, files, options, compress, onProgress, signal } = args;
+  const { api, rows, options, compress, onProgress, signal } = args;
   const progress: BulkProgress = { phase: "preparing", total: 0, done: 0, skipped: 0, createdProducts: 0, createdColors: 0, failed: [], current: [] };
   const emit = () => onProgress?.({ ...progress, failed: [...progress.failed], current: [...progress.current] });
   emit();
 
-  const { groups, rejected, duplicates } = groupUploads(files.map((f) => f.name));
-  for (const i of rejected) progress.failed.push({ name: files[i].name, message: "Nombre no válido. Usa CODIGO_color_frente.jpg, CODIGO_color_espalda.jpg o CODIGO_color_ficha.jpg" });
-  for (const i of duplicates) progress.failed.push({ name: files[i].name, message: "Repetida: ya hay otra imagen para el mismo producto, color y lado" });
+  const dupes = findDuplicates(rows);
+  const groups = new Map<string, { text: string; rows: UploadRow[] }>();
+  for (const row of rows) {
+    if (!clean(row.product)) { progress.failed.push({ name: row.file.name, message: "Falta el nombre del producto" }); continue; }
+    if (dupes.has(row.id)) { progress.failed.push({ name: row.file.name, message: "Repetida: ya hay otra foto para el mismo producto, color y lado" }); continue; }
+    const key = productKey(row.product);
+    const group = groups.get(key);
+    if (group) group.rows.push(row); else groups.set(key, { text: clean(row.product), rows: [row] });
+  }
+
+  async function resolveProduct(text: string): Promise<AdminProduct> {
+    if (isProductCode(text)) {
+      const code = text.trim().toUpperCase();
+      try {
+        return await api.getProduct(code);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 404)) throw e;
+        progress.createdProducts++;
+        return api.createProduct({ id: code, name: `Producto ${code}`, categoryId: options.categoryId, gender: options.gender, active: options.active });
+      }
+    }
+    const found = (await api.listProducts({ q: text, pageSize: 20 })).items.find((item) => clean(item.name).toLowerCase() === text.toLowerCase());
+    if (found) return api.getProduct(found.id);
+    progress.createdProducts++;
+    return api.createProduct({ name: text, categoryId: options.categoryId, gender: options.gender, active: options.active });
+  }
 
   const tasks: Task[] = [];
   for (const group of groups.values()) {
     if (signal?.aborted) break;
-    const groupFiles = [...group.colors.values()].flatMap((slots) => SLOT_ORDER.map((s) => slots[s]).filter((i): i is number => i !== undefined));
     try {
-      let product: AdminProduct;
-      try {
-        product = await api.getProduct(group.code);
-      } catch (e) {
-        if (!(e instanceof ApiError && e.status === 404)) throw e;
-        product = await api.createProduct({ id: group.code, name: `Producto ${group.code}`, categoryId: options.categoryId, gender: options.gender, active: options.active });
-        progress.createdProducts++;
-      }
-      for (const [colorName, slots] of group.colors) {
-        let color = product.colors.find((c) => c.name.toLowerCase() === colorName.toLowerCase());
-        if (!color) {
-          color = await api.addColor(product.id, { name: colorName });
-          product.colors.push(color);
-          progress.createdColors++;
-        }
-        for (const slot of SLOT_ORDER) {
-          const index = slots[slot];
-          if (index === undefined) continue;
-          if (options.skipExisting && color[slot]) { progress.skipped++; continue; }
-          tasks.push({ file: files[index], colorId: color.id, slot, label: `${group.code} · ${colorName} · ${slot}` });
+      const product = await resolveProduct(group.text);
+      for (const row of group.rows) {
+        try {
+          let color = product.colors.find((c) => colorKey(c.name) === colorKey(row.color || "Único"));
+          if (!color) {
+            color = await api.addColor(product.id, { name: clean(row.color) || "Único" });
+            product.colors.push(color);
+            progress.createdColors++;
+          }
+          if (options.skipExisting && color[row.slot]) { progress.skipped++; continue; }
+          tasks.push({ row, colorId: color.id, label: `${product.id} · ${color.name} · ${row.slot}` });
+        } catch (e) {
+          progress.failed.push({ name: row.file.name, message: message(e), row });
         }
       }
     } catch (e) {
-      for (const i of groupFiles) progress.failed.push({ name: files[i].name, message: `No se pudo preparar ${group.code}: ${message(e)}`, file: files[i] });
+      for (const row of group.rows) progress.failed.push({ name: row.file.name, message: `No se pudo preparar «${group.text}»: ${message(e)}`, row });
     }
     emit();
   }
@@ -88,10 +134,10 @@ export async function runBulk(args: {
       progress.current.push(task.label);
       emit();
       try {
-        await api.putImage(task.colorId, task.slot, await compress(task.file, task.slot));
+        await api.putImage(task.colorId, task.row.slot, await compress(task.row.file, task.row.slot));
         progress.done++;
       } catch (e) {
-        progress.failed.push({ name: task.file.name, message: message(e), file: task.file });
+        progress.failed.push({ name: task.row.file.name, message: message(e), row: task.row });
       } finally {
         progress.current.splice(progress.current.indexOf(task.label), 1);
         emit();

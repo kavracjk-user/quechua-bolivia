@@ -246,7 +246,7 @@ export function ProductInfoCards({
               product={product}
               selection={{ size: selectedSize, color: activeColorName, sku: activeSku }}
               className={styles.whatsappButton}
-            />
+            >Comprar por WhatsApp</WhatsAppButton>
             {!compact && <button
               type="button"
               className={styles.specButton}
@@ -421,7 +421,7 @@ export function ProductInfoCards({
                       product={product}
                       selection={{ size: selectedSize, color: activeColorName, sku: activeSku }}
                       className={styles.whatsappButton}
-                    />
+                    >Comprar por WhatsApp</WhatsAppButton>
                   </div>
 
                   {/* Grilla inferior de 3 bloques armonizada */}

@@ -1,3 +1,12 @@
+/** Una foto del producto: delantera, laterales o trasera. Se muestran en orden de giro. */
+export interface ProductView {
+  key: "front" | "left" | "back" | "right";
+  label: string;
+  thumb: string;
+  src: string;
+  large: string;
+}
+
 export interface ColorVariant {
   id: string;
   name: string;
@@ -6,6 +15,7 @@ export interface ColorVariant {
   imageFront: string;
   imageBack?: string | null;
   /** Ficha técnica (volante) de este color, subida desde el panel. */
+  views?: ProductView[];
   specImage?: string | null;
   specImageLarge?: string | null;
   unavailableSizes?: string[];

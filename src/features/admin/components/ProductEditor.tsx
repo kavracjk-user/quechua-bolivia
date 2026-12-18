@@ -8,7 +8,7 @@ import styles from "./Admin.module.css";
 
 interface FormState { name: string; description: string; categoryId: string; gender: Gender; price: string; priceOriginal: string; active: boolean; featured: boolean }
 const EMPTY: FormState = { name: "", description: "", categoryId: "", gender: "na", price: "", priceOriginal: "", active: true, featured: false };
-const SLOTS: Slot[] = ["front", "back", "spec"];
+const SLOTS: Slot[] = ["front", "back", "left", "right", "spec"];
 const DEFAULT_HEX = "#888888";
 
 const toForm = (p: AdminProduct): FormState => ({
@@ -181,7 +181,7 @@ export function ProductEditor({ ctx, id, onBack }: { ctx: AdminContext; id: stri
       {product && (
         <div className={styles.card}>
           <h2>Colores y fotos</h2>
-          <p className={styles.hint}>Cada color tiene su parte delantera, trasera y su ficha técnica. Las imágenes se reducen solas antes de subirse.</p>
+          <p className={styles.hint}>Cada color tiene su parte delantera, trasera, laterales (opcionales) y su ficha técnica. Las imágenes se reducen solas antes de subirse.</p>
           {product.colors.map((c) => <ColorCard key={c.id} ctx={ctx} color={c} onPatch={patchColor} onRemove={removeColor} />)}
           <form className={styles.inline} onSubmit={addColor}>
             <input className={styles.input} value={newColor} onChange={(e) => setNewColor(e.target.value)} placeholder="Nombre del color" aria-label="Nombre del nuevo color" maxLength={40} required />

@@ -3,10 +3,10 @@ import type { Env, Gender } from "./types.ts";
 /** Detalle completo de un color (panel y vista de producto). */
 export interface ColorDetail {
   id: number; name: string; hex: string | null; sizes: string[];
-  front: string | null; back: string | null; spec: string | null; blur: string | null;
+  front: string | null; back: string | null; left: string | null; right: string | null; spec: string | null; blur: string | null;
 }
 /** Versión mínima para la cuadrícula: n=nombre, h=hex, f=frente, b=espalda (tokens de /img/). */
-export interface CatalogColor { n: string; h: string | null; f: string | null; b: string | null }
+export interface CatalogColor { n: string; h: string | null; f: string | null; b: string | null; l?: string; r?: string }
 export interface CatalogProduct {
   id: string; slug: string; name: string; category: string | null; gender: Gender;
   price: number | null; priceOriginal: number | null; featured: boolean; colors: CatalogColor[];
@@ -26,16 +26,19 @@ interface ProductRow {
 }
 interface ColorRow {
   id: number; product_id: string; name: string; hex: string | null; sizes: string;
-  front: string | null; back: string | null; spec: string | null; blur: string | null;
+  front: string | null; back: string | null; side_left: string | null; side_right: string | null; spec: string | null; blur: string | null;
 }
 
 export const CATALOG_KEY = "catalog/catalog.json";
 
 export function toCatalogColor(c: ColorRow): CatalogColor {
-  return { n: c.name, h: c.hex, f: c.front, b: c.back };
+  const out: CatalogColor = { n: c.name, h: c.hex, f: c.front, b: c.back };
+  if (c.side_left) out.l = c.side_left;
+  if (c.side_right) out.r = c.side_right;
+  return out;
 }
 export function toColor(c: ColorRow): ColorDetail {
-  return { id: c.id, name: c.name, hex: c.hex, sizes: c.sizes ? c.sizes.split(",") : [], front: c.front, back: c.back, spec: c.spec, blur: c.blur };
+  return { id: c.id, name: c.name, hex: c.hex, sizes: c.sizes ? c.sizes.split(",") : [], front: c.front, back: c.back, left: c.side_left, right: c.side_right, spec: c.spec, blur: c.blur };
 }
 export function toProduct(p: ProductRow, colors: ColorRow[]): CatalogProduct {
   return {

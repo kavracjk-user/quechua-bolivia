@@ -1,7 +1,7 @@
 import { clearCookie, createSession, parseSessionToken, sessionCookie, verifyPassword, verifySession } from "./auth.ts";
 import { loadProduct, loadSettings, publicSettings, publishCatalog, toColor } from "./catalog.ts";
 import { HttpError, json, matchPath, readJson } from "./http.ts";
-import { deleteTokens, isSlot, isWebp, keysFor, newToken, randomHex, readSlotUpload, storeSlot, type Slot } from "./images.ts";
+import { allTokens, deleteTokens, isSlot, isWebp, keysFor, newToken, randomHex, readSlotUpload, SLOT_COLUMN, storeSlot, tokenOf, type Slot } from "./images.ts";
 import type { Env } from "./types.ts";
 import { checkPrices, gender, hex, intOrNull, optStr, productCode, sizes, slugify, str } from "./validate.ts";
 
@@ -12,7 +12,7 @@ interface ProductRow {
 }
 interface ColorRow {
   id: number; product_id: string; name: string; hex: string | null; sizes: string;
-  front: string | null; back: string | null; spec: string | null; blur: string | null; sort_order: number;
+  front: string | null; back: string | null; side_left: string | null; side_right: string | null; spec: string | null; blur: string | null; sort_order: number;
 }
 
 const ok = (data: unknown = { ok: true }, status = 200, headers: Record<string, string> = {}) => json(data, status, { ...NO_STORE, ...headers });
@@ -107,9 +107,7 @@ async function deleteProduct(env: Env, id: string) {
   const colors = (await env.DB.prepare("SELECT * FROM product_colors WHERE product_id = ?").bind(id).all<ColorRow>()).results;
   const res = await env.DB.prepare("DELETE FROM products WHERE id = ?").bind(id).run();
   if (!res.success) throw new HttpError(500, "No se pudo eliminar");
-  await deleteTokens(env, colors.flatMap((c) => [
-    { token: c.front, slot: "front" as const }, { token: c.back, slot: "back" as const }, { token: c.spec, slot: "spec" as const },
-  ]));
+  await deleteTokens(env, colors.flatMap(allTokens));
 }
 
 async function listProducts(env: Env, url: URL) {
@@ -161,9 +159,9 @@ async function putSlot(env: Env, request: Request, colorId: string, slotName: st
   const token = newToken(color.id, slot);
   await storeSlot(env, token, slot, upload);
   if (slot === "front") await env.DB.prepare("UPDATE product_colors SET front = ?, blur = ? WHERE id = ?").bind(token, upload.blur, color.id).run();
-  else await env.DB.prepare(`UPDATE product_colors SET ${slot} = ? WHERE id = ?`).bind(token, color.id).run();
+  else await env.DB.prepare(`UPDATE product_colors SET ${SLOT_COLUMN[slot]} = ? WHERE id = ?`).bind(token, color.id).run();
   await env.DB.prepare("UPDATE products SET updated_at = datetime('now') WHERE id = ?").bind(color.product_id).run();
-  await deleteTokens(env, [{ token: color[slot], slot }]);
+  await deleteTokens(env, [{ token: tokenOf(color, slot), slot }]);
   return { token, urls: keysFor(token, slot).map((k) => `/${k}`) };
 }
 
@@ -171,8 +169,8 @@ async function clearSlot(env: Env, colorId: string, slotName: string) {
   if (!isSlot(slotName)) throw new HttpError(404, "Tipo de imagen desconocido");
   const slot: Slot = slotName;
   const color = await getColor(env, colorId);
-  await env.DB.prepare(`UPDATE product_colors SET ${slot} = NULL${slot === "front" ? ", blur = NULL" : ""} WHERE id = ?`).bind(color.id).run();
-  await deleteTokens(env, [{ token: color[slot], slot }]);
+  await env.DB.prepare(`UPDATE product_colors SET ${SLOT_COLUMN[slot]} = NULL${slot === "front" ? ", blur = NULL" : ""} WHERE id = ?`).bind(color.id).run();
+  await deleteTokens(env, [{ token: tokenOf(color, slot), slot }]);
 }
 
 async function updateSettings(env: Env, body: Record<string, unknown>) {
@@ -271,7 +269,7 @@ export async function adminRoutes(request: Request, env: Env, url: URL): Promise
     if (method === "DELETE") {
       const cur = await getColor(env, m.id);
       await env.DB.prepare("DELETE FROM product_colors WHERE id = ?").bind(cur.id).run();
-      await deleteTokens(env, [{ token: cur.front, slot: "front" }, { token: cur.back, slot: "back" }, { token: cur.spec, slot: "spec" }]);
+      await deleteTokens(env, allTokens(cur));
       return ok();
     }
   }

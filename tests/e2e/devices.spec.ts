@@ -27,7 +27,7 @@ for (const profile of profiles) {
       const catalog = page.locator("#coleccion");
       await catalog.getByRole("button", { name: "Calzados", exact: true }).tap();
       await expect(catalog.getByRole("article")).toHaveCount(2);
-      const consultTarget = await catalog.getByRole("link", { name: "Consultar por WhatsApp: Zapatilla de senderismo gris", exact: true }).boundingBox();
+      const consultTarget = await catalog.getByRole("link", { name: "Comprar por WhatsApp: Zapatilla de senderismo gris", exact: true }).boundingBox();
       expect(consultTarget!.width).toBeGreaterThanOrEqual(44);
       expect(consultTarget!.height).toBeGreaterThanOrEqual(44);
       await page.getByRole("button", { name: "Ver detalles de Zapatilla de senderismo gris" }).tap();
@@ -42,7 +42,7 @@ for (const profile of profiles) {
       expect(await viewer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       await mkdir("artifacts/devices", { recursive: true });
       await page.screenshot({ path: `artifacts/devices/${profile.id}.png`, animations: "disabled" });
-      const waLink = viewer.getByRole("link", { name: "Consultar por WhatsApp", exact: true });
+      const waLink = viewer.getByRole("link", { name: "Comprar por WhatsApp", exact: true });
       const waBox = await waLink.boundingBox();
       expect(waBox!.height).toBeGreaterThanOrEqual(44);
       const waHref = await waLink.getAttribute("href");

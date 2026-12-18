@@ -1,7 +1,7 @@
-import type { ColorVariant, Product } from "@/features/catalog/types/product";
+import type { ColorVariant, Product, ProductView } from "@/features/catalog/types/product";
 
 /** Lo que entregan la API (slim o detalle) y el modo demostración, normalizado. */
-export interface SourceColor { name: string; hex: string | null; front: string | null; back: string | null; spec?: string | null; sizes?: string[] }
+export interface SourceColor { name: string; hex: string | null; front: string | null; back: string | null; left?: string | null; right?: string | null; spec?: string | null; sizes?: string[] }
 export interface SourceProduct {
   id: string; slug: string; name: string; category: string | null; gender: NonNullable<Product["gender"]>;
   price: number | null; priceOriginal: number | null; featured: boolean; description?: string; colors: SourceColor[];
@@ -25,7 +25,17 @@ export const NO_CATEGORY = "otros";
 interface RemoteCatalog {
   settings: { whatsapp: string | null; yape: { qr: string | null; holder: string | null; validUntil: string | null } };
   categories: { id: string; name: string }[];
-  products: (Omit<SourceProduct, "colors" | "description"> & { colors: { n: string; h: string | null; f: string | null; b: string | null }[] })[];
+  products: (Omit<SourceProduct, "colors" | "description"> & { colors: { n: string; h: string | null; f: string | null; b: string | null; l?: string; r?: string }[] })[];
+}
+
+const VIEW_LABELS: Record<ProductView["key"], string> = { front: "Frente", left: "Lateral izquierdo", back: "Espalda", right: "Lateral derecho" };
+
+/** Fotos del color en orden de giro: frente, lateral izquierdo, espalda, lateral derecho. Solo las que existen. */
+export function buildViews(color: SourceColor, imageUrl: ImageUrl = defaultImageUrl): ProductView[] {
+  const tokens: [ProductView["key"], string | null | undefined][] = [["front", color.front], ["left", color.left], ["back", color.back], ["right", color.right]];
+  return tokens
+    .filter((entry): entry is [ProductView["key"], string] => Boolean(entry[1]))
+    .map(([key, token]) => ({ key, label: VIEW_LABELS[key], thumb: imageUrl(token, "thumb"), src: imageUrl(token, "medium"), large: imageUrl(token, "large") }));
 }
 
 /** Convierte un producto de la API/panel en el Product que ya usa el catálogo y el visor. Sin foto delantera no se muestra. */
@@ -43,6 +53,7 @@ export function toStoreProduct(source: SourceProduct, imageUrl: ImageUrl = defau
     sku: source.id,
     imageFront: imageUrl(color.front!, "medium"),
     imageBack: color.back ? imageUrl(color.back, "medium") : null,
+    views: buildViews(color, imageUrl),
     specImage: color.spec ? imageUrl(color.spec, "medium") : null,
     specImageLarge: color.spec ? imageUrl(color.spec, "large") : null,
     unavailableSizes: color.sizes && color.sizes.length > 0 ? allSizes.filter((size) => !color.sizes!.includes(size)) : undefined,
@@ -81,7 +92,7 @@ export function toStoreData(
 }
 
 function remoteToSource(catalog: RemoteCatalog): SourceProduct[] {
-  return catalog.products.map((p) => ({ ...p, colors: p.colors.map((c) => ({ name: c.n, hex: c.h, front: c.f, back: c.b })) }));
+  return catalog.products.map((p) => ({ ...p, colors: p.colors.map((c) => ({ name: c.n, hex: c.h, front: c.f, back: c.b, left: c.l ?? null, right: c.r ?? null })) }));
 }
 
 /** Catálogo publicado (API en Cloudflare). Devuelve null si no responde, para usar los productos de ejemplo. */

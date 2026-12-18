@@ -1,7 +1,7 @@
 import { HttpError } from "./http.ts";
 import type { Env } from "./types.ts";
 
-export const SLOTS = ["front", "back", "spec"] as const;
+export const SLOTS = ["front", "back", "left", "right", "spec"] as const;
 export type Slot = (typeof SLOTS)[number];
 export type Size = "thumb" | "medium" | "large";
 
@@ -9,8 +9,17 @@ export type Size = "thumb" | "medium" | "large";
 export const SLOT_SIZES: Record<Slot, Size[]> = {
   front: ["thumb", "medium", "large"],
   back: ["thumb", "medium", "large"],
+  left: ["thumb", "medium", "large"],
+  right: ["thumb", "medium", "large"],
   spec: ["medium", "large"],
 };
+/** Columna de la tabla product_colors donde se guarda el token de cada tipo de imagen. */
+export const SLOT_COLUMN = { front: "front", back: "back", left: "side_left", right: "side_right", spec: "spec" } as const satisfies Record<Slot, string>;
+
+interface HasTokens { front: string | null; back: string | null; side_left: string | null; side_right: string | null; spec: string | null }
+export const tokenOf = (color: HasTokens, slot: Slot): string | null => color[SLOT_COLUMN[slot]];
+/** Todas las imágenes de un color (para borrarlas junto con él). */
+export const allTokens = (color: HasTokens) => SLOTS.map((slot) => ({ token: tokenOf(color, slot), slot }));
 const MAX_BYTES: Record<Size, number> = { thumb: 200_000, medium: 900_000, large: 3_000_000 };
 const IMMUTABLE = "public, max-age=31536000, immutable";
 

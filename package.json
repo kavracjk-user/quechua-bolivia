@@ -13,6 +13,7 @@
     "api:dev": "wrangler dev --config api/wrangler.toml",
     "api:deploy": "wrangler deploy --config api/wrangler.toml",
     "api:db:init": "wrangler d1 execute quechua-bolivia --remote --file api/schema.sql --config api/wrangler.toml",
+    "api:db:migrate": "wrangler d1 execute quechua-bolivia --remote --file api/migrations/0002_laterales.sql --config api/wrangler.toml",
     "api:hash": "node scripts/hash-password.mjs",
     "test:e2e": "playwright test",
     "assets": "node scripts/prepare-assets.mjs",
@@ -45,6 +46,7 @@
     "sharp": "0.35.6",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "wrangler": "^4.173.1"
   }
 }

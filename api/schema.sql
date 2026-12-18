@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS product_colors (
   sort_order INTEGER NOT NULL DEFAULT 0,
   front      TEXT,
   back       TEXT,
+  side_left  TEXT,                             -- lateral izquierdo
+  side_right TEXT,                             -- lateral derecho
   spec       TEXT,                             -- ficha técnica
   blur       TEXT                              -- placeholder borroso del frente
 );
