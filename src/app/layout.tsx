@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
 };
 
+/** Si la dirección trae ?producto=, se tapa la portada hasta que el visor del producto esté abierto (evita el parpadeo al refrescar). */
+const OPENING_SCRIPT = "try{if(/[?&]producto=/.test(location.search)){var d=document.documentElement;d.setAttribute('data-abriendo','1');setTimeout(function(){d.removeAttribute('data-abriendo')},8000)}}catch(e){}";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es-BO"><body><a href="#contenido" className="skip-link">Saltar al contenido</a><ContactProvider>{children}</ContactProvider></body></html>;
+  return <html lang="es-BO" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: OPENING_SCRIPT }} /></head><body><a href="#contenido" className="skip-link">Saltar al contenido</a><ContactProvider>{children}</ContactProvider></body></html>;
 }

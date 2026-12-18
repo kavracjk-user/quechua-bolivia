@@ -39,3 +39,9 @@ button:disabled { cursor: default; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Cubierta mientras se abre un producto desde un enlace o al refrescar */
+html[data-abriendo] body::before { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: radial-gradient(ellipse at 53% 43%, #26331f 0%, #151f19 58%, #0b100d 100%); }
+html[data-abriendo] body::after { content: ""; position: fixed; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; z-index: 2147483001; border-radius: 50%; border: 3px solid #b7c48b40; border-top-color: #b7c48b; animation: abriendoGiro .8s linear infinite; }
+@keyframes abriendoGiro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html[data-abriendo] body::after { animation: none; } }

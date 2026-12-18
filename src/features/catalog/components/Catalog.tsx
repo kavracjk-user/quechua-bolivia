@@ -76,15 +76,18 @@ export function Catalog({ products: sampleProducts }: { products: Product[] }) {
         const matched = products.find((item) => item.active && (item.slug === productSlug || item.id.toLowerCase() === key)) ?? null;
         setSelectedProduct(matched);
         if (matched) store.ensureDetail(matched.id);
+        // la cubierta de "abriendo producto" se quita al abrirse el visor (ver ProductViewer) o cuando ya no se esperan más datos
+        if (!matched && !store.loading) document.documentElement.removeAttribute("data-abriendo");
       } else {
         setSelectedProduct(null);
+        document.documentElement.removeAttribute("data-abriendo");
       }
     };
     updateFromUrl();
     window.addEventListener("popstate", updateFromUrl);
     return () => { window.removeEventListener("popstate", updateFromUrl); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, filterCategories, storeCategories]);
+  }, [products, filterCategories, storeCategories, store.loading]);
   function openProduct(product: Product) {
     setSelectedProduct(product);
     store.ensureDetail(product.id);

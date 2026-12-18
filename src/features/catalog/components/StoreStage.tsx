@@ -178,7 +178,7 @@ export function StoreStage({ product, variant, canNavigate, onNavigate }: { prod
       >
         <div className={styles.storeImageLayer} style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={current.src} className={styles.storeImage} src={current.src} alt={`${product.name} — ${current.label.toLowerCase()}`} draggable={false} decoding="async" />
+          <img key={current.src} className={`${styles.storeImage} ${largeReady === current.large ? styles.storeImageHidden : ""}`} src={current.src} alt={`${product.name} — ${current.label.toLowerCase()}`} draggable={false} decoding="async" />
           {wantLarge && (
             // eslint-disable-next-line @next/next/no-img-element
             <img

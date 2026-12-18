@@ -62,6 +62,64 @@ async function decodeImageSource(file: File): Promise<CanvasSource> {
   });
 }
 
+/**
+ * Rectángulo (en px de la muestra) que contiene el producto: lo que no es transparente ni casi blanco.
+ * Devuelve null si no hay nada que recortar (o no se encontró contenido).
+ */
+export function findContentBox(data: Uint8ClampedArray, width: number, height: number): { x: number; y: number; w: number; h: number } | null {
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      if (data[i + 3] < 24) continue;
+      if (data[i] >= 242 && data[i + 1] >= 242 && data[i + 2] >= 242) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return null;
+  const padX = Math.round(width * 0.03);
+  const padY = Math.round(height * 0.03);
+  const x = Math.max(0, minX - padX);
+  const y = Math.max(0, minY - padY);
+  const w = Math.min(width, maxX + padX + 1) - x;
+  const h = Math.min(height, maxY + padY + 1) - y;
+  if (w >= width * 0.9 && h >= height * 0.9) return null;
+  if (w < width * 0.05 || h < height * 0.05) return null;
+  return { x, y, w, h };
+}
+
+/** Quita los márgenes vacíos alrededor del producto para que se vea grande en el visor. */
+function trimMargins(src: CanvasSource): CanvasSource {
+  try {
+    const probe = fitWithin(src.width, src.height, 360);
+    const small = document.createElement("canvas");
+    small.width = probe.width;
+    small.height = probe.height;
+    const sctx = small.getContext("2d", { willReadFrequently: true });
+    if (!sctx) return src;
+    sctx.drawImage(src.source, 0, 0, probe.width, probe.height);
+    const box = findContentBox(sctx.getImageData(0, 0, probe.width, probe.height).data, probe.width, probe.height);
+    if (!box) return src;
+    const fx = src.width / probe.width;
+    const fy = src.height / probe.height;
+    const sx = Math.floor(box.x * fx), sy = Math.floor(box.y * fy);
+    const sw = Math.min(src.width - sx, Math.ceil(box.w * fx)), sh = Math.min(src.height - sy, Math.ceil(box.h * fy));
+    const out = document.createElement("canvas");
+    out.width = sw;
+    out.height = sh;
+    const ctx = out.getContext("2d");
+    if (!ctx) return src;
+    ctx.drawImage(src.source, sx, sy, sw, sh, 0, 0, sw, sh);
+    src.close();
+    return { source: out, width: sw, height: sh, close: () => {} };
+  } catch {
+    return src;
+  }
+}
+
 function toBlob(canvas: HTMLCanvasElement, mime: "image/webp" | "image/png", quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -104,8 +162,9 @@ function tinyPlaceholder(src: CanvasSource): string | null {
 /** Convierte cualquier imagen admitida por el navegador a WebP (thumb, medium y large). */
 export async function makeSlotFiles(file: File, slot: Slot): Promise<SlotFiles> {
   if (!isImageFile(file)) throw new Error("Elige una imagen válida de menos de 30 MB.");
-  const src = await decodeImageSource(file);
+  let src = await decodeImageSource(file);
   try {
+    if (slot !== "spec") src = trimMargins(src);
     const plan = PLAN[slot];
     const large = await encodeUnder(src, plan.large, plan.quality, MAX_BYTES.large);
     const medium = await encodeUnder(src, plan.medium, plan.quality, MAX_BYTES.medium);

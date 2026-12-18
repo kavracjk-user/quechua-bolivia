@@ -364,6 +364,11 @@ export function ProductViewer({
     product?.colorVariants?.[0] ??
     null;
 
+  // el visor ya está abierto: se quita la cubierta que tapa la portada al refrescar un producto
+  useEffect(() => {
+    document.documentElement.removeAttribute("data-abriendo");
+  }, []);
+
   useEffect(() => {
     if (product) onProductChange?.(product);
   }, [product, onProductChange]);
