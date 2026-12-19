@@ -86,6 +86,8 @@ export interface AdminApi {
   deleteImage(colorId: number, slot: Slot): Promise<void>;
   listCategories(): Promise<Category[]>;
   createCategory(name: string): Promise<Category>;
+  renameCategory(id: string, name: string): Promise<void>;
+  deleteCategory(id: string): Promise<void>;
   getSettings(): Promise<Settings>;
   updateSettings(input: SettingsInput): Promise<Settings>;
   putYapeQr(file: File): Promise<string>;

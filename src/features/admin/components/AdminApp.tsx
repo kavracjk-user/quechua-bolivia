@@ -10,10 +10,11 @@ import { BulkUpload } from "./BulkUpload";
 import { LoginForm } from "./LoginForm";
 import { ProductEditor } from "./ProductEditor";
 import { ProductList } from "./ProductList";
+import { CategoriesPanel } from "./CategoriesPanel";
 import { SettingsPanel } from "./SettingsPanel";
 import styles from "./Admin.module.css";
 
-type View = { name: "list" } | { name: "edit"; id: string | null } | { name: "bulk" } | { name: "settings" };
+type View = { name: "list" } | { name: "edit"; id: string | null } | { name: "bulk" } | { name: "categories" } | { name: "settings" };
 
 export function AdminApp() {
   const api = useMemo(() => createAdminApi(), []);
@@ -80,6 +81,7 @@ export function AdminApp() {
         <nav className={styles.nav} aria-label="Secciones del panel">
           <button type="button" className={styles.navBtn} aria-current={view.name === "list" || view.name === "edit" ? "page" : undefined} onClick={backToList}>Productos</button>
           <button type="button" className={styles.navBtn} aria-current={view.name === "bulk" ? "page" : undefined} onClick={() => setView({ name: "bulk" })}>Carga masiva</button>
+          <button type="button" className={styles.navBtn} aria-current={view.name === "categories" ? "page" : undefined} onClick={() => setView({ name: "categories" })}>Categorías</button>
           <button type="button" className={styles.navBtn} aria-current={view.name === "settings" ? "page" : undefined} onClick={() => setView({ name: "settings" })}>Ajustes</button>
         </nav>
         <div className={styles.headerActions}>
@@ -94,6 +96,7 @@ export function AdminApp() {
         {view.name === "list" && <ProductList ctx={ctx} onEdit={(id) => setView({ name: "edit", id })} />}
         {view.name === "edit" && <ProductEditor key={view.id ?? "nuevo"} ctx={ctx} id={view.id} onBack={backToList} />}
         {view.name === "bulk" && <BulkUpload ctx={ctx} onDone={backToList} />}
+        {view.name === "categories" && <CategoriesPanel ctx={ctx} />}
         {view.name === "settings" && <SettingsPanel ctx={ctx} />}
       </main>
     </div>

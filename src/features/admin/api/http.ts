@@ -57,6 +57,8 @@ export function createHttpApi(): AdminApi {
     async deleteImage(colorId, slot) { await request("DELETE", `/api/admin/colors/${colorId}/images/${slot}`); },
     listCategories: () => request("GET", "/api/admin/categories"),
     createCategory: (name) => request("POST", "/api/admin/categories", { name }),
+    async renameCategory(id, name) { await request("PATCH", `/api/admin/categories/${encodeURIComponent(id)}`, { name }); },
+    async deleteCategory(id) { await request("DELETE", `/api/admin/categories/${encodeURIComponent(id)}`); },
     getSettings: () => request("GET", "/api/admin/settings"),
     updateSettings: (input) => request("PUT", "/api/admin/settings", input),
     async putYapeQr(file) {

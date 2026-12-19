@@ -106,3 +106,16 @@ test("los datos persisten al recargar", async () => {
   const again = createDemoApi();
   assert.equal((await again.getProduct(p.id)).name, "Persistente");
 });
+
+test("categorías: renombrar conserva los productos y eliminar solo si está vacía", async () => {
+  const cat = await api.createCategory("Categoria de prueba");
+  const product = await api.createProduct({ name: "Carpa dos personas", categoryId: cat.id });
+  await api.renameCategory(cat.id, "Categoria renombrada");
+  assert.equal((await api.listCategories()).find((c) => c.id === cat.id)?.name, "Categoria renombrada");
+  assert.equal((await api.getProduct(product.id)).category, cat.id);
+  await assert.rejects(() => api.deleteCategory(cat.id), /hay productos/);
+  await assert.rejects(() => api.renameCategory(cat.id, "x"), /entre 2 y 60/);
+  await api.deleteProduct(product.id);
+  await api.deleteCategory(cat.id);
+  assert.equal((await api.listCategories()).some((c) => c.id === cat.id), false);
+});

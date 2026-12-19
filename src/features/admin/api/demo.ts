@@ -250,6 +250,19 @@ export function createDemoApi(): AdminApi {
       save();
       return cat;
     },
+    async renameCategory(id, name) {
+      const clean = name.trim();
+      if (clean.length < 2 || clean.length > 60) fail(400, "nombre: debe tener entre 2 y 60 caracteres");
+      const cat = state.categories.find((c) => c.id === id);
+      if (!cat) return fail(404, "Categoría no encontrada");
+      cat.name = clean;
+      save();
+    },
+    async deleteCategory(id) {
+      if (Object.values(state.products).some((p) => p.category === id)) fail(409, "No se puede eliminar: hay productos en esta categoría");
+      state.categories = state.categories.filter((c) => c.id !== id);
+      save();
+    },
     async getSettings() { return structuredClone(state.settings); },
     async updateSettings(input) {
       const s = state.settings;
